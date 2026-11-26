@@ -4,7 +4,7 @@
   Parque Corredor (Madrid), Rio Shopping (Valladolid), C.C. Arena (Valencia) y
   Finestrelles Shopping Centre (Barcelona), del 30 de octubre al 21 de noviembre de 2026.
   Construido sobre la plantilla de informe de campaña (base Folio).
-  Activación promocional (no encuesta): datos de regalos entregados incrustados (RAW).
+  Activación promocional (no encuesta): datos completos por centro, día y franja incrustados (RAW).
   Paleta lksjdfls.pdf: rojo #E0253F, rojo profundo #B51A03, coral #E9455B,
   rosa #FBDBDF, azul #375395, tinta #0F1729. Tipografía Raleway.
 -->
@@ -3112,6 +3112,11 @@
     /* Paleta de la activación (lksjdfls.pdf): rojo #E0253F, rojo profundo #B51A03,
        coral #E9455B, rosa #FBDBDF, azul #375395 y tinta #0F1729. */
 
+    /* Matriz del hero en canvas con capa SVG accesible encima */
+    .matrix-wrap { position: relative; width: 100%; }
+    .matrix-canvas { display: block; width: 100%; }
+    .matrix-overlay { position: absolute; inset: 0; width: 100%; }
+
     /* Gráficos SVG propios */
     .kb-chart { width: 100%; height: auto; display: block; overflow: visible; }
     .kb-grid { stroke: var(--grid-line); stroke-width: 1; }
@@ -3124,6 +3129,7 @@
     svg text.kb-val--hot { fill: var(--violet-ink); font-weight: 700; }
     svg text.kb-delta { font-size: 15px; font-weight: 700; fill: var(--violet-ink); }
     svg text.kb-delta.is-neg { fill: var(--vermilion-ink); }
+    svg text.kb-delta.is-ink { fill: var(--ink); font-size: 14px; }
     svg text.kb-inbar { font-size: 12px; font-weight: 700; fill: var(--white); pointer-events: none; }
     .kb-bar { transform-box: fill-box; outline: none; cursor: pointer; transition: transform var(--d-3) var(--ease-out), opacity var(--d-1) var(--ease-std); }
     .kb-bar--h { transform-origin: left center; transform: scaleX(0); }
@@ -3154,6 +3160,14 @@
     .kb-heatmap th.hm-sector-col { width: 150px; }
     .kb-heatmap th.hm-row-label { text-align: left; }
     .kb-heatmap .hm-cell-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+    /* Turnos (centro × día × franja) */
+    .kb-turns { min-width: 560px; }
+    .kb-turns th.hm-row-label b { display: block; color: var(--ink); font-weight: 700; }
+    .kb-turns .hm-row-sub { display: block; font-size: var(--t-micro); font-weight: 500; color: var(--ink-3); }
+    .kb-turns .hm-cell-btn.is-best { box-shadow: inset 0 0 0 3px var(--ink); font-weight: 800; }
+    .kb-turns .hm-total { display: flex; align-items: center; justify-content: center; min-height: 40px; font-size: var(--t-label); font-weight: 700; color: var(--ink); }
+    .kb-turns .hm-total-row th, .kb-turns .hm-total-row td { border-top: 1px solid var(--ink); }
+    .hm-ramp-box.is-best-key { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
 
     /* Franja de cifras de cupones */
     .evidence-summary-strip .strip-num { color: var(--ink); }
@@ -3183,9 +3197,14 @@
     .ig-loc { font-size: 12px; color: var(--ink-3); line-height: 1.3; }
     .ig-media { position: relative; aspect-ratio: 4 / 5; background: var(--ink); overflow: hidden; }
     .ig-track { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; outline: none; }
+    /* Durante el desplazamiento programado se suspende el ajuste: evita que el
+       navegador «devuelva» la foto (Safari/Firefox con anchos fraccionarios). */
+    .ig-track.is-programmatic { scroll-snap-type: none; }
     .ig-track::-webkit-scrollbar { display: none; }
     .ig-track:focus-visible { box-shadow: inset 0 0 0 3px var(--violet); }
-    .ig-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+    .ig-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; }
+    .ig-slide.is-loading { background: linear-gradient(100deg, var(--ink) 30%, color-mix(in srgb, var(--ink) 82%, var(--white)) 50%, var(--ink) 70%) 0 0 / 300% 100%; animation: ig-shimmer 1.6s linear infinite; }
+    @keyframes ig-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
     .ig-slide img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
     .ig-slide iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--ink); }
     .ig-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s-4); text-align: center; font-size: var(--t-label); color: color-mix(in srgb, var(--white) 72%, transparent); background: var(--ink); }
@@ -3194,7 +3213,7 @@
     .ig-play:active span { transform: scale(.94); }
     .ig-play:focus-visible span { outline: 3px solid var(--white); outline-offset: 2px; }
     .ig-count { position: absolute; top: 12px; right: 12px; padding: 4px 9px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 66%, transparent); color: var(--white); font-size: 12px; font-weight: 600; line-height: 1; pointer-events: none; }
-    .ig-nav { position: absolute; top: 50%; width: 32px; height: 32px; margin-top: -16px; border: 0; border-radius: 50%; padding: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--white) 90%, transparent); color: var(--ink); cursor: pointer; opacity: 0; transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
+    .ig-nav { z-index: 2; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; position: absolute; top: 50%; width: 32px; height: 32px; margin-top: -16px; border: 0; border-radius: 50%; padding: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--white) 90%, transparent); color: var(--ink); cursor: pointer; opacity: 0; transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
     .ig-nav::before { content: ""; position: absolute; inset: -6px; }
     .ig-nav--prev { left: 10px; }
     .ig-nav--next { right: 10px; }
@@ -3202,6 +3221,10 @@
     .ig-nav:focus-visible { opacity: 1; outline: 2px solid var(--violet); outline-offset: 2px; }
     .ig-nav[disabled] { opacity: 0 !important; pointer-events: none; }
     @media (hover: hover) and (pointer: fine) { .ig-media:hover .ig-nav { opacity: 1; } }
+    .ig-media:focus-within .ig-nav { opacity: 1; }
+    .ig-nav[hidden], .ig-count[hidden], .ig-dots[hidden], .ig-post[hidden] { display: none !important; }
+    .ig-avatar span.is-initials { font-size: 11px; font-weight: 700; letter-spacing: .02em; color: var(--ink); }
+    .ig-slide video { width: 100%; height: 100%; display: block; object-fit: contain; background: var(--ink); }
     @media (hover: none) { .ig-nav { display: none; } }
     .ig-dots { display: flex; justify-content: center; gap: 5px; padding: 12px 0 2px; }
     .ig-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rule); transition: background-color 160ms var(--ease-std), transform 160ms var(--ease-out); }
@@ -3211,6 +3234,7 @@
     .ig-when { margin-top: 6px; }
     @media (prefers-reduced-motion: reduce) {
       .kb-bar, .ig-dot, .ig-nav, .ig-play span { transition: none; }
+      .ig-slide.is-loading { animation: none; }
       .kb-bar--h, .kb-bar--v { transform: none; }
     }
     body.pdf-mode .kb-bar { transform: none !important; opacity: 1 !important; }
@@ -3231,23 +3255,24 @@
         </span>
       </div>
       <div class="band-right">
-        <nav class="pager-nav" aria-label="Secciones" aria-keyshortcuts="j k 1 2 3 4 5 6 7 8 g Escape">
+        <nav class="pager-nav" aria-label="Secciones" aria-keyshortcuts="j k 1 2 3 4 5 6 7 8 9 g Escape">
           <span class="pager-label">Sección</span>
           <ol class="pager-list pager-desktop" id="pagerList">
             <span class="pager-circle" id="pagerCircle" aria-hidden="true"></span>
             <li><a class="pager-link" href="#s01" data-sec="0" aria-label="Sección 1: Resumen" aria-current="true">01</a></li>
             <li><a class="pager-link" href="#s02" data-sec="1" aria-label="Sección 2: Ciudades">02</a></li>
             <li><a class="pager-link" href="#s03" data-sec="2" aria-label="Sección 3: Viernes y sábado">03</a></li>
-            <li><a class="pager-link" href="#s04" data-sec="3" aria-label="Sección 4: La ruta">04</a></li>
-            <li><a class="pager-link" href="#s05" data-sec="4" aria-label="Sección 5: Regalos">05</a></li>
-            <li><a class="pager-link" href="#s06" data-sec="5" aria-label="Sección 6: Cupones">06</a></li>
-            <li><a class="pager-link" href="#s07" data-sec="6" aria-label="Sección 7: Lecturas de negocio">07</a></li>
-            <li><a class="pager-link" href="#s08" data-sec="7" aria-label="Sección 8: Galería">08</a></li>
+            <li><a class="pager-link" href="#s04" data-sec="3" aria-label="Sección 4: Mañana y tarde">04</a></li>
+            <li><a class="pager-link" href="#s05" data-sec="4" aria-label="Sección 5: La ruta">05</a></li>
+            <li><a class="pager-link" href="#s06" data-sec="5" aria-label="Sección 6: Regalos">06</a></li>
+            <li><a class="pager-link" href="#s07" data-sec="6" aria-label="Sección 7: Cupones">07</a></li>
+            <li><a class="pager-link" href="#s08" data-sec="7" aria-label="Sección 8: Lecturas de negocio">08</a></li>
+            <li><a class="pager-link" href="#s09" data-sec="8" aria-label="Sección 9: Galería">09</a></li>
           </ol>
           <div class="pager-mobile">
             <button type="button" class="pager-step" id="pagerPrev" aria-label="Sección anterior">←</button>
             <button type="button" class="pager-toggle" id="pagerToggle" aria-expanded="false" aria-controls="pagerMenu">
-              Sección <span class="num" id="pagerMobileNum">01</span> / 08
+              Sección <span class="num" id="pagerMobileNum">01</span> / 09
             </button>
             <button type="button" class="pager-step" id="pagerNext" aria-label="Sección siguiente">→</button>
           </div>
@@ -3321,6 +3346,7 @@
                 <button type="button" class="seg-btn" data-matrix-mode="all" aria-pressed="true">Todos</button>
                 <button type="button" class="seg-btn" data-matrix-mode="city" aria-pressed="false">Ciudad</button>
                 <button type="button" class="seg-btn" data-matrix-mode="day" aria-pressed="false">Día</button>
+                <button type="button" class="seg-btn" data-matrix-mode="franja" aria-pressed="false">Franja</button>
                 <button type="button" class="seg-btn" data-matrix-mode="tipo" aria-pressed="false">Regalo</button>
               </div>
             </div>
@@ -3335,7 +3361,7 @@
             <div class="kpi-cell"><span class="kpi-num num" id="kpiVal3">—</span><span class="kpi-cap" id="kpiCap3"></span></div>
           </div>
 
-          <p class="scroll-cue">Desplázate o pulsa J / K para recorrer las 8 secciones ↓</p>
+          <p class="scroll-cue">Desplázate o pulsa J / K para recorrer las 9 secciones ↓</p>
         </div>
       </div>
     </section>
@@ -3401,13 +3427,53 @@
       </div>
     </section>
 
-    <!-- 04 · LA RUTA (evolución por jornada) -->
+    <!-- 04 · MAÑANA Y TARDE (gráfico a la izquierda, texto a la derecha) -->
     <section class="spread" id="s04" aria-labelledby="h04" data-sec-index="3" data-reveal>
       <div class="spread-container">
         <div class="spread-grid">
           <div class="page-left">
-            <p class="kicker">04 — La ruta</p>
+            <h3 class="h3-sub" style="margin-bottom:var(--s-3);">Participantes por franja en cada centro</h3>
+            <div class="chart-legend" aria-hidden="true">
+              <span class="hm-ramp-item"><span class="legend-swatch" style="background:var(--magenta)"></span>Mañana</span>
+              <span class="hm-ramp-item"><span class="legend-swatch" style="background:var(--ink)"></span>Tarde</span>
+            </div>
+            <div id="chart04"></div>
+            <div id="cap04"></div>
+          </div>
+          <div class="page-right page-headline-first">
+            <p class="kicker">04 — Mañana y tarde</p>
             <h2 class="headline-h2" id="h04" tabindex="-1">
+              <span class="line"><span class="line-inner">La participación</span></span>
+              <span class="line"><span class="line-inner">por <em>franja</em>.</span></span>
+            </h2>
+            <hr class="rule-strong">
+            <div class="lead-stat">
+              <span class="micro-upper">Participantes por la tarde</span>
+              <span class="limits-lead-num num" id="lead04">—</span>
+              <span class="mono-meta" id="lead04cap"></span>
+            </div>
+            <div class="body-cols">
+              <div><p id="p04a"></p></div>
+              <div><p id="p04b"></p></div>
+            </div>
+            <p class="mono-meta strip-note">Franja horaria: turno de mañana o de tarde tal como lo registró el equipo en cada jornada. La fuente no incluye la hora de cada entrega.</p>
+          </div>
+          <div class="page-full" style="margin-top:var(--s-4);padding-top:var(--s-6);border-top:1px solid var(--ink);">
+            <h3 class="h3-sub" style="margin-bottom:var(--s-4);">Los 16 turnos de la ruta</h3>
+            <div id="chart04b"></div>
+            <div id="cap04b"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · LA RUTA (evolución por jornada) -->
+    <section class="spread" id="s05" aria-labelledby="h05" data-sec-index="4" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <p class="kicker">05 — La ruta</p>
+            <h2 class="headline-h2" id="h05" tabindex="-1">
               <span class="line"><span class="line-inner">Después de Madrid,</span></span>
               <span class="line"><span class="line-inner">cada parada suma</span></span>
               <span class="line"><span class="line-inner"><em>más</em>.</span></span>
@@ -3415,21 +3481,21 @@
           </div>
           <div class="page-right">
             <div class="body-cols" style="margin-top:var(--s-6);">
-              <div><p id="p04a"></p></div>
-              <div><p id="p04b"></p></div>
+              <div><p id="p05a"></p></div>
+              <div><p id="p05b"></p></div>
             </div>
           </div>
           <div class="page-full">
             <h3 class="h3-sub" style="margin-bottom:var(--s-4);">Participantes por jornada, en el orden de la ruta</h3>
-            <div id="chart04"></div>
-            <div id="cap04"></div>
+            <div id="chart05"></div>
+            <div id="cap05"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 05 · REGALOS -->
-    <section class="spread" id="s05" aria-labelledby="h05" data-sec-index="4" data-reveal>
+    <!-- 06 · REGALOS -->
+    <section class="spread" id="s06" aria-labelledby="h06" data-sec-index="5" data-reveal>
       <div class="spread-container">
         <div class="spread-grid">
           <div class="page-left">
@@ -3438,71 +3504,71 @@
               <span class="hm-ramp-item"><span class="legend-swatch" style="background:var(--vermilion)"></span>Producto</span>
               <span class="hm-ramp-item"><span class="legend-swatch" style="background:var(--violet)"></span>Cupón</span>
             </div>
-            <div id="chart05"></div>
-            <div id="cap05"></div>
+            <div id="chart06"></div>
+            <div id="cap06"></div>
           </div>
           <div class="page-right page-headline-first">
-            <p class="kicker">05 — Regalos</p>
-            <h2 class="headline-h2" id="h05" tabindex="-1">
+            <p class="kicker">06 — Regalos</p>
+            <h2 class="headline-h2" id="h06" tabindex="-1">
               <span class="line"><span class="line-inner">Dos regalos se</span></span>
               <span class="line"><span class="line-inner">llevan la mitad</span></span>
               <span class="line"><span class="line-inner">del <em>reparto</em>.</span></span>
             </h2>
             <hr class="rule-strong">
             <div class="body-cols">
-              <div><p id="p05a"></p></div>
-              <div><p id="p05b"></p></div>
+              <div><p id="p06a"></p></div>
+              <div><p id="p06b"></p></div>
             </div>
           </div>
           <div class="page-full" style="margin-top:var(--s-4);padding-top:var(--s-6);border-top:1px solid var(--ink);">
             <h3 class="h3-sub" style="margin-bottom:var(--s-4);">Qué se llevó la gente en cada centro</h3>
-            <div id="chart05b"></div>
-            <div id="cap05b"></div>
+            <div id="chart06b"></div>
+            <div id="cap06b"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 06 · CUPONES -->
-    <section class="spread spread--spined" id="s06" aria-labelledby="h06" data-sec-index="5" data-reveal>
+    <!-- 07 · CUPONES -->
+    <section class="spread spread--spined" id="s07" aria-labelledby="h07" data-sec-index="6" data-reveal>
       <div class="spread-container">
         <div class="spread-grid">
           <div class="page-left">
-            <p class="kicker">06 — Cupones</p>
-            <h2 class="headline-h2" id="h06" tabindex="-1">
+            <p class="kicker">07 — Cupones</p>
+            <h2 class="headline-h2" id="h07" tabindex="-1">
               <span class="line"><span class="line-inner">Los cupones del</span></span>
               <span class="line"><span class="line-inner">ciclón de aire, plaza</span></span>
               <span class="line"><span class="line-inner">a <em>plaza</em>.</span></span>
             </h2>
             <hr class="rule-strong">
             <div class="body-cols">
-              <div><p id="p06a"></p></div>
-              <div><p id="p06b"></p></div>
+              <div><p id="p07a"></p></div>
+              <div><p id="p07b"></p></div>
             </div>
             <div class="evidence-summary-strip">
-              <div><span class="strip-num num" id="strip06a">—</span><span class="mono-meta">cupones ganados en el ciclón de aire</span></div>
-              <div><span class="strip-num num" id="strip06b">—</span><span class="mono-meta">de compra mínima asociada a los cupones</span></div>
-              <div><span class="strip-num num" id="strip06c">—</span><span class="mono-meta">en descuentos asociados a los cupones</span></div>
+              <div><span class="strip-num num" id="strip07a">—</span><span class="mono-meta">cupones ganados en el ciclón de aire</span></div>
+              <div><span class="strip-num num" id="strip07b">—</span><span class="mono-meta">de compra mínima asociada a los cupones</span></div>
+              <div><span class="strip-num num" id="strip07c">—</span><span class="mono-meta">en descuentos asociados a los cupones</span></div>
             </div>
             <p class="mono-meta strip-note">Importes máximos si se canjeara el 100 % de los cupones. El canje en tienda no se ha medido en esta activación.</p>
           </div>
           <div class="page-right">
             <h3 class="h3-sub" style="margin-bottom:var(--s-3);">Cupones ganados por ciudad y valor</h3>
-            <div class="chart-legend" id="legend06" aria-hidden="true"></div>
-            <div id="chart06"></div>
-            <div id="cap06"></div>
+            <div class="chart-legend" id="legend07" aria-hidden="true"></div>
+            <div id="chart07"></div>
+            <div id="cap07"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 07 · LECTURAS DE NEGOCIO -->
-    <section class="spread spread--compact" id="s07" aria-labelledby="h07" data-sec-index="6" data-reveal>
+    <!-- 08 · LECTURAS DE NEGOCIO -->
+    <section class="spread spread--compact" id="s08" aria-labelledby="h08" data-sec-index="7" data-reveal>
       <div class="spread-container">
         <div class="spread-grid">
           <div class="page-full">
-            <p class="kicker">07 — Lecturas de negocio</p>
-            <h2 class="headline-h2" id="h07" tabindex="-1">
+            <p class="kicker">08 — Lecturas de negocio</p>
+            <h2 class="headline-h2" id="h08" tabindex="-1">
               <span class="line"><span class="line-inner">Seis lecturas para</span></span>
               <span class="line"><span class="line-inner">la próxima <em>ruta</em>.</span></span>
             </h2>
@@ -3517,19 +3583,20 @@
       </div>
     </section>
 
-    <!-- 08 · GALERÍA -->
-    <section class="spread spread--compact" id="s08" aria-labelledby="h08" data-sec-index="7" data-reveal data-pdf-skip>
+    <!-- 09 · GALERÍA -->
+    <section class="spread spread--compact" id="s09" aria-labelledby="h09" data-sec-index="8" data-reveal data-pdf-skip>
       <div class="spread-container">
         <div class="spread-grid">
           <div class="page-full">
-            <p class="kicker">08 — Galería</p>
-            <h2 class="headline-h2" id="h08" tabindex="-1" style="max-width:none;">
+            <p class="kicker">09 — Galería</p>
+            <h2 class="headline-h2" id="h09" tabindex="-1" style="max-width:none;">
               <span class="line"><span class="line-inner">Activación en centros comerciales</span></span>
               <span class="line"><span class="line-inner">colección Invierno de <em>Kiabi</em></span></span>
             </h2>
             <hr class="rule-strong">
             <p class="lede">Momentos de la ruta en Parque Corredor, Rio Shopping y C.C. Arena. Desliza cada publicación para ver todas las fotos.</p>
             <div class="ig-feed" id="gallery"></div>
+            <p class="mono-meta" id="galleryEmpty" hidden>Las fotos de la activación no están disponibles en este momento.</p>
           </div>
         </div>
       </div>
@@ -3565,11 +3632,11 @@
       <div class="colophon-grid">
         <div class="colophon-col">
           <span class="micro-upper">Base</span>
-          <p>Recuento de regalos entregados en la activación de Kiabi en Parque Corredor (Madrid), Rio Shopping (Valladolid), C.C. Arena (Valencia) y Finestrelles Shopping Centre (Barcelona), del 30 de octubre al 21 de noviembre de 2026: un centro por ciudad y dos jornadas por centro, viernes y sábado.</p>
+          <p>Recuento de regalos entregados en la activación de Kiabi en Parque Corredor (Madrid), Rio Shopping (Valladolid), C.C. Arena (Valencia) y Finestrelles Shopping Centre (Barcelona), del 30 de octubre al 21 de noviembre de 2026: un centro por ciudad, dos jornadas por centro (viernes y sábado) y dos franjas por jornada (mañana y tarde).</p>
         </div>
         <div class="colophon-col">
           <span class="micro-upper">Definiciones</span>
-          <p>Cada participante se llevó un regalo, así que participantes y regalos entregados coinciden. Media por jornada: participantes entre jornadas de activación. El informe no incluye desglose por franja horaria.</p>
+          <p>Cada participante se llevó un regalo, así que participantes y regalos entregados coinciden. Media por jornada: participantes entre jornadas de activación. Franja horaria: turno de mañana o de tarde tal como lo registró el equipo; la fuente no incluye la hora de cada entrega.</p>
         </div>
         <div class="colophon-col">
           <span class="micro-upper">Cupones</span>
@@ -3620,11 +3687,12 @@
         { id: 's01', num: '01', short: 'Resumen', folioL: '002', folioR: '003' },
         { id: 's02', num: '02', short: 'Ciudades', folioL: '010', folioR: '011' },
         { id: 's03', num: '03', short: 'Viernes y sábado', folioL: '018', folioR: '019' },
-        { id: 's04', num: '04', short: 'La ruta', folioL: '026', folioR: '027' },
-        { id: 's05', num: '05', short: 'Regalos', folioL: '034', folioR: '035' },
-        { id: 's06', num: '06', short: 'Cupones', folioL: '042', folioR: '043' },
-        { id: 's07', num: '07', short: 'Lecturas de negocio', folioL: '050', folioR: '051' },
-        { id: 's08', num: '08', short: 'Galería', folioL: '058', folioR: '059' }
+        { id: 's04', num: '04', short: 'Mañana y tarde', folioL: '026', folioR: '027' },
+        { id: 's05', num: '05', short: 'La ruta', folioL: '034', folioR: '035' },
+        { id: 's06', num: '06', short: 'Regalos', folioL: '042', folioR: '043' },
+        { id: 's07', num: '07', short: 'Cupones', folioL: '050', folioR: '051' },
+        { id: 's08', num: '08', short: 'Lecturas de negocio', folioL: '058', folioR: '059' },
+        { id: 's09', num: '09', short: 'Galería', folioL: '066', folioR: '067' }
       ],
       palette: ['var(--violet)', 'var(--vermilion)', 'var(--violet-ink)', 'var(--ink)', 'var(--neutral-data)'],
       copy: {},
@@ -4107,37 +4175,31 @@
     /* ═══════════════════════════════════════════════════════════════
        CAMPAÑA · Kiabi · Ruta por centros comerciales (colección Invierno)
        Del 30 de octubre al 21 de noviembre de 2026. Activación promocional,
-       no encuesta: cada fila de RAW es un regalo en un centro, con los
-       regalos entregados el viernes y el sábado (un regalo = un participante).
-       Fuente: hoja «Kiabi CC», pestaña Hoja 1, columnas Regalos, Viernes,
-       Sábado, Ubicación y Ciudad. Las columnas Mañana, Tarde y Total no se
-       usan: no cuadran con los totales por día.
+       no encuesta: un regalo = un participante.
+       Fuente: hoja «Kiabi CC», pestaña Hoja 1 (versión completa), una fila
+       por centro, día y franja. Columnas: Ubicación, Ciudad, Día, Franja,
+       Nº Participantes y regalos entregados (Bálsamo labial, Vela aromática,
+       Bidón térmico, Cupón 10€/40€, Cupón 15€/60€, Cupón 20€/80€).
+       Para actualizar: sustituir RAW manteniendo el orden de columnas.
        ═══════════════════════════════════════════════════════════════ */
     const RAW = [
-      ['Bálsamo labial', 26, 28, 'CC Arena', 'Valencia'],
-      ['Vela aromática', 23, 26, 'CC Arena', 'Valencia'],
-      ['Bidón térmico', 20, 27, 'CC Arena', 'Valencia'],
-      ['Cupón 10€ por compra de 40€', 59, 53, 'CC Arena', 'Valencia'],
-      ['Cupón 15€ por compra de 60€', 12, 12, 'CC Arena', 'Valencia'],
-      ['Cupón 20€ por compra de 80€', 5, 3, 'CC Arena', 'Valencia'],
-      ['Bálsamo labial', 32, 34, 'Finisitrelle Shopping Centre', 'Barcelona'],
-      ['Vela aromática', 23, 30, 'Finisitrelle Shopping Centre', 'Barcelona'],
-      ['Bidón térmico', 18, 22, 'Finisitrelle Shopping Centre', 'Barcelona'],
-      ['Cupón 10€ por compra de 40€', 63, 62, 'Finisitrelle Shopping Centre', 'Barcelona'],
-      ['Cupón 15€ por compra de 60€', 14, 15, 'Finisitrelle Shopping Centre', 'Barcelona'],
-      ['Cupón 20€ por compra de 80€', 5, 3, 'Finisitrelle Shopping Centre', 'Barcelona'],
-      ['Bálsamo labial', 64, 71, 'Parque Corredor', 'Madrid'],
-      ['Vela aromática', 57, 63, 'Parque Corredor', 'Madrid'],
-      ['Bidón térmico', 78, 58, 'Parque Corredor', 'Madrid'],
-      ['Cupón 10€ por compra de 40€', 24, 52, 'Parque Corredor', 'Madrid'],
-      ['Cupón 15€ por compra de 60€', 0, 13, 'Parque Corredor', 'Madrid'],
-      ['Cupón 20€ por compra de 80€', 1, 6, 'Parque Corredor', 'Madrid'],
-      ['Bálsamo labial', 43, 38, 'Rio Shopping', 'Valladolid'],
-      ['Vela aromática', 21, 16, 'Rio Shopping', 'Valladolid'],
-      ['Bidón térmico', 13, 11, 'Rio Shopping', 'Valladolid'],
-      ['Cupón 10€ por compra de 40€', 32, 36, 'Rio Shopping', 'Valladolid'],
-      ['Cupón 15€ por compra de 60€', 12, 19, 'Rio Shopping', 'Valladolid'],
-      ['Cupón 20€ por compra de 80€', 10, 12, 'Rio Shopping', 'Valladolid']
+      // Ubicación, Ciudad, Día, Franja, Nº Participantes, Bálsamo, Vela, Bidón, Cupón 10 €, Cupón 15 €, Cupón 20 €
+      ['CC Arena', 'Valencia', 'Viernes', 'Mañana', 145, 26, 23, 20, 59, 12, 5],
+      ['CC Arena', 'Valencia', 'Viernes', 'Tarde', 283, 56, 38, 43, 93, 42, 11],
+      ['CC Arena', 'Valencia', 'Sábado', 'Mañana', 149, 28, 26, 27, 53, 12, 3],
+      ['CC Arena', 'Valencia', 'Sábado', 'Tarde', 317, 102, 38, 32, 113, 23, 9],
+      ['Finestrelles Shopping Centre', 'Barcelona', 'Viernes', 'Mañana', 155, 32, 23, 18, 63, 14, 5],
+      ['Finestrelles Shopping Centre', 'Barcelona', 'Viernes', 'Tarde', 289, 65, 34, 46, 96, 39, 9],
+      ['Finestrelles Shopping Centre', 'Barcelona', 'Sábado', 'Mañana', 166, 34, 30, 22, 62, 15, 3],
+      ['Finestrelles Shopping Centre', 'Barcelona', 'Sábado', 'Tarde', 324, 87, 38, 41, 126, 23, 9],
+      ['Parque Corredor', 'Madrid', 'Viernes', 'Mañana', 224, 64, 57, 78, 24, 0, 1],
+      ['Parque Corredor', 'Madrid', 'Viernes', 'Tarde', 249, 83, 73, 42, 41, 7, 3],
+      ['Parque Corredor', 'Madrid', 'Sábado', 'Mañana', 263, 71, 63, 58, 52, 13, 6],
+      ['Parque Corredor', 'Madrid', 'Sábado', 'Tarde', 260, 82, 62, 43, 61, 11, 1],
+      ['Rio Shopping', 'Valladolid', 'Viernes', 'Mañana', 131, 43, 21, 13, 32, 12, 10],
+      ['Rio Shopping', 'Valladolid', 'Viernes', 'Tarde', 240, 51, 38, 44, 53, 44, 10],
+      ['Rio Shopping', 'Valladolid', 'Sábado', 'Mañana', 132, 38, 16, 11, 36, 19, 12],
+      ['Rio Shopping', 'Valladolid', 'Sábado', 'Tarde', 348, 62, 40, 51, 182, 10, 3]
     ];
 
     /* Orden de la ruta, nombre de cada centro tal como se muestra y fechas. */
@@ -4145,7 +4207,7 @@
       { k: 'mad', city: 'Madrid', cc: 'Parque Corredor', ini: 'PC', dates: ['2026-10-30', '2026-10-31'], color: 'var(--violet)' },
       { k: 'vll', city: 'Valladolid', cc: 'Rio Shopping', ini: 'RS', dates: ['2026-11-06', '2026-11-07'], color: 'var(--violet-ink)' },
       { k: 'vlc', city: 'Valencia', cc: 'C.C. Arena', ini: 'CA', dates: ['2026-11-13', '2026-11-14'], color: 'var(--vermilion)' },
-      { k: 'bcn', city: 'Barcelona', cc: 'Finestrelles Shopping Centre', ini: 'FS', ccShort: 'Finestrelles', dates: ['2026-11-20', '2026-11-21'], color: 'var(--ink)' }
+      { k: 'bcn', city: 'Barcelona', cc: 'Finestrelles Shopping Centre', ccShort: 'Finestrelles', ini: 'FS', dates: ['2026-11-20', '2026-11-21'], color: 'var(--ink)' }
     ];
     const GIFTS = [
       { k: 'balsamo', name: 'Bálsamo labial', art: 'el bálsamo labial', tipo: 'Producto' },
@@ -4155,7 +4217,10 @@
       { k: 'c15', name: 'Cupón 15 € por compra de 60 €', short: 'Cupón 15 €', art: 'el cupón de 15 €', tipo: 'Cupón', dto: 15, min: 60 },
       { k: 'c20', name: 'Cupón 20 € por compra de 80 €', short: 'Cupón 20 €', art: 'el cupón de 20 €', tipo: 'Cupón', dto: 20, min: 80 }
     ];
+    const DAYS = [{ k: 'v', label: 'Viernes' }, { k: 's', label: 'Sábado' }];
+    const SHIFTS = [{ k: 'm', label: 'Mañana' }, { k: 't', label: 'Tarde' }];
     const DAY_COLOR = { v: 'var(--vermilion)', s: 'var(--violet)' };
+    const SHIFT_COLOR = { m: 'var(--magenta)', t: 'var(--ink)' };
     const TIPO_COLOR = { Producto: 'var(--vermilion)', Cupón: 'var(--violet)' };
     const TIER_COLOR = { c10: 'var(--violet)', c15: 'var(--violet-ink)', c20: 'var(--ink)' };
 
@@ -4172,15 +4237,19 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const setHTML = (id, h) => { const n = document.getElementById(id); if (n) n.innerHTML = h; };
     const setText = (id, t) => { const n = document.getElementById(id); if (n) n.textContent = t; };
-    const giftKey = name => {
-      const n = String(name).toLowerCase();
-      if (n.startsWith('bálsamo') || n.startsWith('balsamo')) return 'balsamo';
-      if (n.startsWith('vela')) return 'vela';
-      if (n.startsWith('bidón') || n.startsWith('bidon')) return 'bidon';
-      const m = n.match(/cup[oó]n\s*(\d+)/);
-      return m ? 'c' + m[1] : null;
-    };
-    const cityKey = name => (CITIES.find(c => c.city.toLowerCase() === String(name).trim().toLowerCase()) || {}).k || null;
+    const norm = v => String(v == null ? '' : v).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const cityKey = name => (CITIES.find(c => norm(c.city) === norm(name)) || {}).k || null;
+    const dayKey = name => ({ viernes: 'v', sabado: 's' })[norm(name)] || null;
+    const shiftKey = name => ({ manana: 'm', tarde: 't' })[norm(name)] || null;
+    /* Fracción redonda para titulares ("casi dos de cada tres"). */
+    function fracPhrase(p) {
+      if (p >= 72 && p < 78) return 'tres de cada cuatro';
+      if (p >= 66 && p < 72) return 'dos de cada tres';
+      if (p >= 58 && p < 66) return 'casi dos de cada tres';
+      if (p >= 48 && p < 52) return 'la mitad';
+      if (p >= 52 && p < 58) return 'algo más de la mitad';
+      return `el ${fmt(p, 0)}\u00a0%`;
+    }
 
     /* Largest remainder: porcentajes enteros que suman 100. */
     function roundTo100(vals) {
@@ -4192,34 +4261,64 @@
       return out;
     }
 
+
+    /* Lectura y validación de RAW. Las filas que no encajan se descartan y
+       se avisa por consola (console.warn), sin romper el informe. */
     function buildDataset() {
       const d = cloneData(SAMPLE_DATA);
+      const cell = () => ({ n: 0, g: Object.fromEntries(GIFTS.map(g => [g.k, 0])) });
       const cnt = {};
-      CITIES.forEach(c => { cnt[c.k] = {}; GIFTS.forEach(g => { cnt[c.k][g.k] = { v: 0, s: 0 }; }); });
-      const skipped = [];
-      RAW.forEach(r => {
-        const gk = giftKey(r[0]), ck = cityKey(r[4]);
-        if (!gk || !ck || !cnt[ck][gk]) { skipped.push(r); return; }
-        cnt[ck][gk].v += Number(r[1]) || 0;
-        cnt[ck][gk].s += Number(r[2]) || 0;
+      CITIES.forEach(c => { cnt[c.k] = {}; DAYS.forEach(dd => { cnt[c.k][dd.k] = {}; SHIFTS.forEach(sh => { cnt[c.k][dd.k][sh.k] = cell(); }); }); });
+      const issues = [];
+      const seen = new Set();
+      RAW.forEach((r, i) => {
+        const ck = cityKey(r[1]), dk = dayKey(r[2]), sk = shiftKey(r[3]);
+        const nums = r.slice(4, 11).map(Number);
+        if (!ck || !dk || !sk) { issues.push(`fila ${i + 1}: ciudad, día o franja no reconocidos (${r.slice(1, 4).join(' / ')})`); return; }
+        if (nums.some(v => !Number.isFinite(v) || v < 0)) { issues.push(`fila ${i + 1}: valores no numéricos o negativos`); return; }
+        const key = `${ck}|${dk}|${sk}`;
+        if (seen.has(key)) { issues.push(`fila ${i + 1}: turno duplicado (${key})`); return; }
+        seen.add(key);
+        const giftSum = nums.slice(1).reduce((a, b) => a + b, 0);
+        if (giftSum !== nums[0]) issues.push(`fila ${i + 1}: participantes (${nums[0]}) ≠ suma de regalos (${giftSum})`);
+        const t = cnt[ck][dk][sk];
+        t.n = nums[0];
+        GIFTS.forEach((g, j) => { t.g[g.k] = nums[j + 1]; });
       });
-      d.skipped = skipped;
+      CITIES.forEach(c => DAYS.forEach(dd => SHIFTS.forEach(sh => { if (!seen.has(`${c.k}|${dd.k}|${sh.k}`)) issues.push(`falta el turno ${c.city} / ${dd.label} / ${sh.label}`); })));
+      if (issues.length) console.warn('[datos Kiabi] Revisa RAW:\n- ' + issues.join('\n- '));
+      d.issues = issues;
       d.counts = cnt;
+      const sumBy = (c, fn) => DAYS.reduce((a, dd) => a + SHIFTS.reduce((b, sh) => b + fn(cnt[c.k][dd.k][sh.k], dd.k, sh.k), 0), 0);
+      const giftIn = (c, gk) => sumBy(c, t => t.g[gk]);
 
       d.cities = CITIES.map(c => {
-        const v = GIFTS.reduce((a, g) => a + cnt[c.k][g.k].v, 0);
-        const s = GIFTS.reduce((a, g) => a + cnt[c.k][g.k].s, 0);
+        const v = sumBy(c, (t, dk) => (dk === 'v' ? t.n : 0));
+        const s = sumBy(c, (t, dk) => (dk === 's' ? t.n : 0));
+        const m = sumBy(c, (t, dk, sk) => (sk === 'm' ? t.n : 0));
+        const tt = v + s;
         const coupons = GIFTS.filter(g => g.tipo === 'Cupón');
-        const nCup = coupons.reduce((a, g) => a + cnt[c.k][g.k].v + cnt[c.k][g.k].s, 0);
-        const minCup = coupons.reduce((a, g) => a + (cnt[c.k][g.k].v + cnt[c.k][g.k].s) * g.min, 0);
-        const highCup = coupons.filter(g => g.dto > 10).reduce((a, g) => a + cnt[c.k][g.k].v + cnt[c.k][g.k].s, 0);
-        return Object.assign({}, c, { v, s, t: v + s, perDay: (v + s) / 2, delta: pct(s - v, v), extra: s - v, nCup, cupShare: pct(nCup, v + s), ticket: nCup ? minCup / nCup : 0, highCupShare: pct(highCup, nCup) });
+        const nCup = coupons.reduce((a, g) => a + giftIn(c, g.k), 0);
+        const minCup = coupons.reduce((a, g) => a + giftIn(c, g.k) * g.min, 0);
+        const highCup = coupons.filter(g => g.dto > 10).reduce((a, g) => a + giftIn(c, g.k), 0);
+        const nProd = GIFTS.filter(g => g.tipo === 'Producto').reduce((a, g) => a + giftIn(c, g.k), 0);
+        const shifts = DAYS.flatMap(dd => SHIFTS.map(sh => ({ day: dd.k, shift: sh.k, n: cnt[c.k][dd.k][sh.k].n, nCup: coupons.reduce((a, g) => a + cnt[c.k][dd.k][sh.k].g[g.k], 0) })));
+        return Object.assign({}, c, {
+          v, s, t: tt, m, tarde: tt - m, mShare: pct(m, tt), tShare: pct(tt - m, tt),
+          perDay: tt / 2, delta: pct(s - v, v), extra: s - v, shifts,
+          nCup, cupShare: pct(nCup, tt), ticket: nCup ? minCup / nCup : 0, highCupShare: pct(highCup, nCup), prodShare: pct(nProd, tt)
+        });
       });
       d.total = d.cities.reduce((a, c) => a + c.t, 0);
       d.n = d.total;
       d.v = d.cities.reduce((a, c) => a + c.v, 0);
       d.s = d.cities.reduce((a, c) => a + c.s, 0);
+      d.m = d.cities.reduce((a, c) => a + c.m, 0);
+      d.tarde = d.total - d.m;
+      d.tShare = pct(d.tarde, d.total);
       d.dayDelta = pct(d.s - d.v, d.v);
+      d.dayShift = {};
+      DAYS.forEach(dd => SHIFTS.forEach(sh => { d.dayShift[dd.k + sh.k] = d.cities.reduce((a, c) => a + cnt[c.k][dd.k][sh.k].n, 0); }));
       d.cities.forEach(c => { c.pct = pct(c.t, d.total); });
       d.ranking = [...d.cities].sort((a, b) => b.t - a.t);
       const shares = roundTo100(d.ranking.map(c => c.t));
@@ -4231,9 +4330,13 @@
       d.avgDay = d.total / Math.max(1, d.jornadas.length);
       d.best = d.jornadas.reduce((a, b) => (b.n > a.n ? b : a));
       d.worst = d.jornadas.reduce((a, b) => (b.n < a.n ? b : a));
+      d.turnos = d.cities.flatMap(c => c.shifts.map(s => Object.assign({ k: c.k, city: c.city, cc: c.cc, date: c.dates[s.day === 'v' ? 0 : 1] }, s)));
+      d.bestTurno = d.turnos.reduce((a, b) => (b.n > a.n ? b : a));
+      d.worstTurno = d.turnos.reduce((a, b) => (b.n < a.n ? b : a));
+      d.cupPeak = d.turnos.reduce((a, b) => (b.nCup > a.nCup ? b : a));
       d.gifts = GIFTS.map(g => {
         const byCity = {};
-        CITIES.forEach(c => { byCity[c.k] = cnt[c.k][g.k].v + cnt[c.k][g.k].s; });
+        CITIES.forEach(c => { byCity[c.k] = giftIn(c, g.k); });
         const n = Object.values(byCity).reduce((a, b) => a + b, 0);
         return Object.assign({}, g, { n, pct: pct(n, d.total), byCity });
       });
@@ -4244,13 +4347,11 @@
       d.cupN = d.tipo.Cupón;
       d.cupMin = d.coupons.reduce((a, g) => a + g.n * g.min, 0);
       d.cupDto = d.coupons.reduce((a, g) => a + g.n * g.dto, 0);
-      const out = d.cities.filter(c => c.k !== d.ranking[0].k);
-      d.outLeader = { v: out.reduce((a, c) => a + c.v, 0), s: out.reduce((a, c) => a + c.s, 0) };
-      d.outLeader.delta = pct(d.outLeader.s - d.outLeader.v, d.outLeader.v);
       d.heroMatrix = {
         total: d.total,
         city: d.ranking.map(c => ({ name: c.city, count: c.t, color: c.color })),
-        day: [{ name: 'Viernes', count: d.v, color: DAY_COLOR.v }, { name: 'Sábado', count: d.s, color: DAY_COLOR.s }],
+        day: DAYS.map(dd => ({ name: dd.label, count: d[dd.k], color: DAY_COLOR[dd.k] })),
+        franja: [{ name: 'Mañana', count: d.m, color: SHIFT_COLOR.m }, { name: 'Tarde', count: d.tarde, color: SHIFT_COLOR.t }],
         tipo: [{ name: 'Producto', count: d.tipo.Producto, color: TIPO_COLOR.Producto }, { name: 'Cupón', count: d.tipo.Cupón, color: TIPO_COLOR.Cupón }]
       };
       d.ready = d.total > 0;
@@ -4287,27 +4388,43 @@
       return { reveal: () => { revealed = true; if (node) requestAnimationFrame(() => node.classList.add('is-revealed')); } };
     }
 
-    /* 01 · Matriz del hero: un cuadrado por participante. */
+
+    /* 01 · Matriz del hero: un cuadrado por participante.
+       Los cuadrados se pintan en <canvas> (miles de nodos SVG con transición
+       bloqueaban el hilo principal al cambiar de agrupación); encima, una capa
+       SVG ligera con las etiquetas y las zonas accesibles de cada grupo. */
     function renderMatrix() {
       const host = document.getElementById('chart01');
-      let mode = 'all';
+      let mode = 'all', revealed = REDUCED_MOTION, raf = 0, lastW = 0;
       const total = DATA.heroMatrix.total;
       const matrixBtns = Array.from(document.querySelectorAll('[data-matrix-mode]'));
       matrixBtns.forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-matrix-mode') === 'all')));
-      const svgEl = svg('svg', { class: 'matrix-svg', role: 'group', 'aria-labelledby': 'matrixTitle matrixDesc' });
-      svgEl.appendChild(svg('title', { id: 'matrixTitle', text: `${fmt(total)} participantes, un cuadrado por participante` }));
-      svgEl.appendChild(svg('desc', { id: 'matrixDesc', text: `Matriz de ${fmt(total)} participantes, agrupable por ciudad, día y tipo de regalo.` }));
-      const labelsLayer = svg('g'), squaresLayer = svg('g'), hitLayer = svg('g');
-      svgEl.append(labelsLayer, squaresLayer, hitLayer);
+      const MODE_CAT = { city: 'Ciudad', day: 'Día', franja: 'Franja horaria', tipo: 'Tipo de regalo' };
+      const wrap = el('div', { class: 'matrix-wrap' });
+      const canvas = el('canvas', { class: 'matrix-canvas', 'aria-hidden': 'true' });
+      const overlay = svg('svg', { class: 'matrix-svg matrix-overlay', role: 'group', 'aria-labelledby': 'matrixTitle matrixDesc' });
+      overlay.appendChild(svg('title', { id: 'matrixTitle', text: `${fmt(total)} participantes, un cuadrado por participante` }));
+      overlay.appendChild(svg('desc', { id: 'matrixDesc', text: `Matriz de ${fmt(total)} participantes, agrupable por ciudad, día, franja horaria y tipo de regalo.` }));
+      const labelsLayer = svg('g'), hitLayer = svg('g');
+      overlay.append(labelsLayer, hitLayer);
+      wrap.append(canvas, overlay);
       host.innerHTML = '';
-      host.appendChild(svgEl);
-      const rects = [];
-      for (let i = 0; i < total; i++) {
-        const r = svg('rect', { class: 'matrix-sq', width: 8, height: 8, 'aria-hidden': 'true' });
-        squaresLayer.appendChild(r);
-        rects.push(r);
-      }
-      const MODE_CAT = { city: 'Ciudad', day: 'Día', tipo: 'Tipo de regalo' };
+      host.appendChild(wrap);
+      const ctx = canvas.getContext('2d');
+      const css = getComputedStyle(document.documentElement);
+      const rgbCache = {};
+      const toRgb = c => {
+        if (rgbCache[c]) return rgbCache[c];
+        const v = /^var\((--[\w-]+)\)$/.test(c) ? css.getPropertyValue(c.slice(4, -1)).trim() : c;
+        const h = v.replace('#', '');
+        const f = h.length === 3 ? h.split('').map(x => x + x).join('') : h;
+        const n = parseInt(f, 16);
+        return (rgbCache[c] = Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [15, 23, 41]);
+      };
+      /* Estado por cuadrado: posición, tamaño y color actuales y de destino. */
+      const cur = new Float32Array(total * 6), dst = new Float32Array(total * 6), delay = new Float32Array(total);
+      let H = 100, curH = 100, animStart = 0, animDur = 0, hasDrawn = false;
+
       const capApi = renderFigureCaption('cap01', {
         fig: 'FIG. 01',
         caption: `Base: ${fmt(total)} participantes. Elige una agrupación para desglosarlos.`,
@@ -4316,50 +4433,47 @@
           ? [['Todos los participantes', fmt(total), '100,0 %']]
           : DATA.heroMatrix[mode].map(g => [g.name, fmt(g.count), fp(pct(g.count, total))])
       });
-      function layout() {
-        const w = Math.max(260, host.clientWidth || 500);
+
+      function addHit(x, y, w, h, label, info) {
+        const hit = svg('rect', { x, y, width: w, height: Math.max(12, h), fill: 'transparent', tabindex: 0, role: 'img', class: 'matrix-group-hit', 'aria-label': label });
+        bindTip(hit, info);
+        hitLayer.appendChild(hit);
+      }
+      function computeTargets(w) {
         const gap = w < 440 ? 2 : 3;
-        const allCols = w >= 520 ? 46 : w >= 380 ? 44 : 40;
-        const sq = (w - (allCols - 1) * gap) / allCols;
-        const step = sq + gap;
+        const allCols = w >= 520 ? 60 : w >= 380 ? 58 : 54;
         labelsLayer.innerHTML = '';
         hitLayer.innerHTML = '';
+        const put = (i, x, y, s, color) => { const [r, g, b] = toRgb(color); dst.set([x, y, s, r, g, b], i * 6); };
         if (mode === 'all') {
-          let cols = allCols, aSq = sq, aStep = step;
+          let cols = allCols, aSq = (w - (cols - 1) * gap) / cols, aStep = aSq + gap;
           let rows = Math.ceil(total / cols), h = rows * aStep - gap;
+          /* Altura acotada: en escritorio, la del bloque de texto; en móvil, 420 px. */
+          let budget = 420;
           if (window.matchMedia('(min-width: 1024px)').matches) {
             const leftEl = document.querySelector('#s01 .hero-left');
-            if (leftEl) {
-              const budget = leftEl.getBoundingClientRect().bottom - host.getBoundingClientRect().top;
-              while (budget > 0 && h > budget && aSq > 2) {
-                cols++; aSq = (w - (cols - 1) * gap) / cols; aStep = aSq + gap;
-                rows = Math.ceil(total / cols); h = rows * aStep - gap;
-              }
-            }
+            if (leftEl) budget = Math.max(260, leftEl.getBoundingClientRect().bottom - host.getBoundingClientRect().top);
           }
-          svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+          while (h > budget && aSq > 2.2) { cols++; aSq = (w - (cols - 1) * gap) / cols; aStep = aSq + gap; rows = Math.ceil(total / cols); h = rows * aStep - gap; }
           const maxDiag = cols + rows - 2 || 1;
           for (let i = 0; i < total; i++) {
-            const c = i % cols, r = Math.floor(i / cols), node = rects[i];
-            node.setAttribute('width', aSq.toFixed(2));
-            node.setAttribute('height', aSq.toFixed(2));
-            node.setAttribute('fill', 'var(--violet)');
-            node.style.transform = `translate3d(${(c * aStep).toFixed(2)}px, ${(r * aStep).toFixed(2)}px, 0)`;
-            node.style.transitionDelay = REDUCED_MOTION ? '0ms' : `${Math.round(((c + r) / maxDiag) * 900)}ms`;
+            const c = i % cols, r = Math.floor(i / cols);
+            put(i, c * aStep, r * aStep, aSq, 'var(--violet)');
+            delay[i] = ((c + r) / maxDiag) * 700;
           }
-          const hit = svg('rect', { x: 0, y: 0, width: w, height: h, fill: 'transparent', tabindex: 0, role: 'img', class: 'matrix-group-hit', 'aria-label': `Todos: ${fmt(total)} participantes` });
-          bindTip(hit, { cat: 'Ruta Kiabi', val: `${fmt(total)} participantes`, sub: `${DATA.jornadas.length} jornadas en ${CITIES.length} centros comerciales` });
-          hitLayer.appendChild(hit);
-          return;
+          addHit(0, 0, w, h, `Todos: ${fmt(total)} participantes`, { cat: 'Ruta Kiabi', val: `${fmt(total)} participantes`, sub: `${DATA.jornadas.length} jornadas en ${CITIES.length} centros comerciales` });
+          return Math.max(40, h);
         }
         const groups = DATA.heroMatrix[mode];
-        const twoCol = w >= 520;
-        const colGap = 24;
+        const twoCol = w >= 520, colGap = 24;
         const blockW = twoCol ? (w - colGap) / 2 : w;
-        const blockCols = Math.max(10, Math.floor((blockW + gap) / step));
-        const bSq = (blockW - (blockCols - 1) * gap) / blockCols;
+        const maxCount = Math.max(...groups.map(g => g.count));
+        const targetH = twoCol ? 230 : 170;
+        let blockCols = Math.max(10, Math.floor((blockW + gap) / ((w - (allCols - 1) * gap) / allCols + gap)));
+        let bSq = (blockW - (blockCols - 1) * gap) / blockCols;
+        while (Math.ceil(maxCount / blockCols) * (bSq + gap) - gap > targetH && bSq > 2.2) { blockCols++; bSq = (blockW - (blockCols - 1) * gap) / blockCols; }
         const bStep = bSq + gap;
-        let idxCursor = 0, rowY = 0;
+        let idx = 0, rowY = 0;
         const stride = twoCol ? 2 : 1;
         for (let rowIdx = 0; rowIdx < groups.length; rowIdx += stride) {
           let maxRowH = 0;
@@ -4368,41 +4482,96 @@
             const share = fp(pct(grp.count, total));
             labelsLayer.appendChild(svg('text', { x: baseX, y: rowY + 13, class: 'svg-label', text: `${grp.name} · ${fmt(grp.count)} (${share})` }));
             const gridTop = rowY + 22;
-            const rows = Math.max(1, Math.ceil(grp.count / blockCols));
-            const blockH = rows * bStep - gap;
+            const blockH = Math.max(1, Math.ceil(grp.count / blockCols)) * bStep - gap;
             maxRowH = Math.max(maxRowH, blockH);
-            for (let j = 0; j < grp.count; j++) {
-              const node = rects[idxCursor + j];
-              if (!node) continue;
-              const c = j % blockCols, r = Math.floor(j / blockCols);
-              node.setAttribute('width', bSq.toFixed(2));
-              node.setAttribute('height', bSq.toFixed(2));
-              node.setAttribute('fill', grp.color);
-              node.style.transform = `translate3d(${(baseX + c * bStep).toFixed(2)}px, ${(gridTop + r * bStep).toFixed(2)}px, 0)`;
-              node.style.transitionDelay = REDUCED_MOTION ? '0ms' : `${Math.min(600, Math.round(((idxCursor + j) / total) * 540))}ms`;
+            for (let j = 0; j < grp.count && idx < total; j++, idx++) {
+              put(idx, baseX + (j % blockCols) * bStep, gridTop + Math.floor(j / blockCols) * bStep, bSq, grp.color);
+              delay[idx] = (idx / total) * 420;
             }
-            const hit = svg('rect', { x: baseX, y: gridTop, width: blockW, height: Math.max(12, blockH), fill: 'transparent', tabindex: 0, role: 'img', class: 'matrix-group-hit', 'aria-label': `${grp.name}: ${fmt(grp.count)} participantes, ${share}` });
-            bindTip(hit, { cat: MODE_CAT[mode], val: `${grp.name}: ${fmt(grp.count)}`, sub: `${share} de ${fmt(total)} participantes` });
-            hitLayer.appendChild(hit);
-            idxCursor += grp.count;
+            addHit(baseX, gridTop, blockW, blockH, `${grp.name}: ${fmt(grp.count)} participantes, ${share}`, { cat: MODE_CAT[mode], val: `${grp.name}: ${fmt(grp.count)}`, sub: `${share} de ${fmt(total)} participantes` });
           });
           rowY += 22 + maxRowH + 22;
         }
-        svgEl.setAttribute('viewBox', `0 0 ${w} ${Math.max(100, rowY - 14)}`);
+        return Math.max(100, rowY - 14);
+      }
+      function size(w, h) {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = `${h}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        overlay.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        overlay.style.height = `${h}px`;
+      }
+      const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      function draw(now) {
+        const w = lastW;
+        const t = animDur ? Math.min(1, (now - animStart) / animDur) : 1;
+        ctx.clearRect(0, 0, w, curH);
+        let pending = false;
+        for (let i = 0; i < total; i++) {
+          const o = i * 6;
+          let k = 1;
+          if (animDur) {
+            const local = (now - animStart - delay[i]) / Math.max(1, animDur - 700);
+            k = Math.max(0, Math.min(1, local));
+            if (k < 1) pending = true;
+          }
+          const e = ease(k);
+          const x = cur[o] + (dst[o] - cur[o]) * e, y = cur[o + 1] + (dst[o + 1] - cur[o + 1]) * e, s = cur[o + 2] + (dst[o + 2] - cur[o + 2]) * e;
+          const r = cur[o + 3] + (dst[o + 3] - cur[o + 3]) * e, g = cur[o + 4] + (dst[o + 4] - cur[o + 4]) * e, b = cur[o + 5] + (dst[o + 5] - cur[o + 5]) * e;
+          ctx.globalAlpha = hasDrawn ? 1 : e;
+          ctx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`;
+          ctx.fillRect(x, y, s, s);
+        }
+        ctx.globalAlpha = 1;
+        if (pending || t < 1) raf = requestAnimationFrame(draw);
+        else { cur.set(dst); animDur = 0; hasDrawn = true; if (curH !== H) { curH = H; size(lastW, H); drawStatic(); } }
+      }
+      function drawStatic() {
+        ctx.clearRect(0, 0, lastW, curH);
+        for (let i = 0; i < total; i++) {
+          const o = i * 6;
+          ctx.fillStyle = `rgb(${dst[o + 3]},${dst[o + 4]},${dst[o + 5]})`;
+          ctx.fillRect(dst[o], dst[o + 1], dst[o + 2], dst[o + 2]);
+        }
+      }
+      function layout(animate) {
+        const w = Math.max(260, Math.round(host.clientWidth || 500));
+        const widthChanged = w !== lastW;
+        lastW = w;
+        H = computeTargets(w);
+        cancelAnimationFrame(raf);
+        if (!revealed) { curH = H; size(w, H); ctx.clearRect(0, 0, w, H); return; }
+        if (!animate || REDUCED_MOTION || widthChanged && hasDrawn) {
+          cur.set(dst); hasDrawn = true; animDur = 0; curH = H; size(w, H); drawStatic(); return;
+        }
+        if (!hasDrawn) cur.set(dst);
+        curH = Math.max(curH, H);
+        size(w, curH);
+        animStart = performance.now();
+        animDur = hasDrawn ? 1100 : 1300;
+        raf = requestAnimationFrame(draw);
       }
       matrixBtns.forEach(btn => btn.addEventListener('click', () => {
         mode = btn.getAttribute('data-matrix-mode');
         matrixBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-        layout();
+        layout(true);
         capApi.refreshTable();
       }, { signal: renderAbort.signal }));
-      const ro = new ResizeObserver(() => requestAnimationFrame(layout));
+      let roTimer = 0;
+      const ro = new ResizeObserver(() => { clearTimeout(roTimer); roTimer = setTimeout(() => { if (Math.round(host.clientWidth) !== lastW) layout(false); }, 60); });
       ro.observe(host);
-      const heroLeftEl = document.querySelector('#s01 .hero-left');
-      if (heroLeftEl) ro.observe(heroLeftEl);
-      renderAbort.signal.addEventListener('abort', () => ro.disconnect());
-      layout();
-      return { reveal: () => svgEl.classList.add('is-revealed') };
+      renderAbort.signal.addEventListener('abort', () => { ro.disconnect(); cancelAnimationFrame(raf); clearTimeout(roTimer); });
+      layout(false);
+      return {
+        reveal: () => {
+          if (revealed && hasDrawn) return;
+          revealed = true;
+          if (document.body.classList.contains('pdf-mode')) { layout(false); return; }
+          layout(true);
+        }
+      };
     }
 
     /* 02 · Cuota por ciudad: barras de la plantilla con cifra girada. */
@@ -4450,36 +4619,50 @@
       return { reveal: () => { revealed = true; apply(); } };
     }
 
-    /* 03 · Viernes frente a sábado por ciudad. */
-    function renderDayPairs() {
-      const cities = DATA.cities;
-      const dom = niceDomain(0, Math.max(...cities.map(c => Math.max(c.v, c.s))), 4);
-      const api = responsiveChart('chart03', (w) => {
+
+    /* Barras emparejadas por ciudad (viernes/sábado o mañana/tarde). */
+    function renderPairs(hostId, opts) {
+      const rows = DATA.cities;
+      const dom = niceDomain(0, Math.max(...rows.flatMap(c => opts.series.map(s => opts.val(c, s.k)))), 4);
+      return responsiveChart(hostId, (w) => {
         const narrow = w < 520;
-        const labelW = narrow ? 96 : 168, deltaW = narrow ? 58 : 76, barH = narrow ? 16 : 18, inner = 5, rowH = barH * 2 + inner + (narrow ? 26 : 30), top = 26;
-        const x0 = labelW, x1 = w - deltaW - (narrow ? 34 : 44);
+        const labelW = narrow ? 96 : 168, rightW = narrow ? 64 : 96, barH = narrow ? 16 : 18, inner = 5, rowH = barH * 2 + inner + (narrow ? 26 : 30), top = 26;
+        const x0 = labelW, x1 = w - rightW - (narrow ? 34 : 44);
         const sx = scaleLinear(0, dom.max, x0, x1);
-        const H = top + rowH * cities.length;
-        const root = svg('svg', { class: 'kb-chart', viewBox: `0 0 ${w} ${H}`, role: 'img', 'aria-label': 'Participantes por día en cada centro comercial' });
+        const H = top + rowH * rows.length;
+        const root = svg('svg', { class: 'kb-chart', viewBox: `0 0 ${w} ${H}`, role: 'img', 'aria-label': opts.aria });
         dom.ticks.forEach(t => {
           root.appendChild(svg('line', { x1: sx(t), x2: sx(t), y1: top - 6, y2: H - 10, class: 'kb-grid' }));
           root.appendChild(svg('text', { x: sx(t), y: 12, class: 'svg-micro', 'text-anchor': 'middle', text: fmt(t) }));
         });
-        cities.forEach((c, i) => {
+        rows.forEach((c, i) => {
           const y = top + i * rowH + 4;
           root.appendChild(svg('text', { x: 0, y: y + barH - 3, class: 'svg-label kb-strong', text: c.city }));
-          root.appendChild(svg('text', { x: 0, y: y + barH * 2 + inner - 2, class: 'svg-micro', text: narrow ? (c.ccShort || c.cc).replace('Shopping Centre', '') : c.cc }));
-          [['v', c.v, 'Viernes', c.dates[0]], ['s', c.s, 'Sábado', c.dates[1]]].forEach(([k, val, lab, iso], j) => {
+          root.appendChild(svg('text', { x: 0, y: y + barH * 2 + inner - 2, class: 'svg-micro', text: narrow ? (c.ccShort || c.cc) : c.cc }));
+          opts.series.forEach((s, j) => {
+            const val = opts.val(c, s.k);
             const by = y + j * (barH + inner);
             const bw = Math.max(1, sx(val) - x0);
-            const r = svg('rect', { x: x0, y: by, width: bw, height: barH, fill: DAY_COLOR[k], class: 'kb-bar kb-bar--h', tabindex: 0, role: 'img', 'aria-label': `${c.city}, ${lab}: ${val} participantes`, style: `transition-delay:${REDUCED_MOTION ? 0 : i * 70 + j * 40}ms;` });
-            bindTip(r, { cat: `${c.cc} · ${cap1(dayLong(iso))}`, val: `${fmt(val)} participantes`, sub: `${lab} · ${fp(pct(val, c.t))} del centro` });
+            const r = svg('rect', { x: x0, y: by, width: bw, height: barH, fill: s.color, class: 'kb-bar kb-bar--h', tabindex: 0, role: 'img', 'aria-label': `${c.city}, ${s.label}: ${fmt(val)} participantes`, style: `transition-delay:${REDUCED_MOTION ? 0 : i * 70 + j * 40}ms;` });
+            bindTip(r, opts.tip(c, s, val));
             root.appendChild(r);
             root.appendChild(svg('text', { x: x0 + bw + 6, y: by + barH - 4, class: 'svg-label kb-val', text: fmt(val) }));
           });
-          root.appendChild(svg('text', { x: w, y: y + barH + inner / 2 + 5, 'text-anchor': 'end', class: `kb-delta${c.delta >= 0 ? '' : ' is-neg'}`, text: signed(c.delta) }));
+          const rt = opts.right(c);
+          root.appendChild(svg('text', { x: w, y: y + barH + inner / 2 + 5, 'text-anchor': 'end', class: `kb-delta${rt.cls ? ' ' + rt.cls : ''}`, text: rt.text }));
         });
         return root;
+      });
+    }
+
+    /* 03 · Viernes frente a sábado por ciudad. */
+    function renderDayPairs() {
+      const api = renderPairs('chart03', {
+        aria: 'Participantes por día en cada centro comercial',
+        series: DAYS.map(dd => ({ k: dd.k, label: dd.label, color: DAY_COLOR[dd.k] })),
+        val: (c, k) => c[k],
+        tip: (c, s, val) => ({ cat: `${c.cc} · ${cap1(dayLong(c.dates[s.k === 'v' ? 0 : 1]))}`, val: `${fmt(val)} participantes`, sub: `${s.label} · ${fp(pct(val, c.t))} del centro` }),
+        right: c => ({ text: signed(c.delta), cls: c.delta >= 0 ? '' : 'is-neg' })
       });
       renderFigureCaption('cap03', {
         fig: 'FIG. 03',
@@ -4490,11 +4673,70 @@
       return api;
     }
 
-    /* 04 · La ruta, jornada a jornada. */
+    /* 04 · Mañana frente a tarde por ciudad. */
+    function renderShiftPairs() {
+      const api = renderPairs('chart04', {
+        aria: 'Participantes por franja horaria en cada centro comercial',
+        series: SHIFTS.map(sh => ({ k: sh.k, label: sh.label, color: SHIFT_COLOR[sh.k] })),
+        val: (c, k) => (k === 'm' ? c.m : c.tarde),
+        tip: (c, s, val) => ({ cat: `${c.cc} · ${c.city}`, val: `${s.label}: ${fmt(val)} participantes`, sub: `${fp(pct(val, c.t))} del centro, viernes y sábado` }),
+        right: c => ({ text: `${fmt(c.tShare, 0)}\u00a0% tarde`, cls: 'is-ink' })
+      });
+      renderFigureCaption('cap04', {
+        fig: 'FIG. 04',
+        caption: `Base: ${fmt(DATA.total)} participantes (${fmt(DATA.m)} por la mañana y ${fmt(DATA.tarde)} por la tarde). Franja tal como la registró el equipo en cada turno.`,
+        cols: [{ label: 'Centro', num: false }, { label: 'Mañana', num: true }, { label: 'Tarde', num: true }, { label: '% tarde', num: true }],
+        rows: DATA.cities.map(c => [`${c.cc} (${c.city})`, fmt(c.m), fmt(c.tarde), fp(c.tShare)]).concat([['Total ruta', fmt(DATA.m), fmt(DATA.tarde), fp(DATA.tShare)]])
+      });
+      return api;
+    }
+
+    /* 04b · Los 16 turnos: centro × día × franja. */
+    const TURN_BINS = [
+      { lo: 0, hi: 200, bg: 'var(--violet-100)', fg: 'var(--ink)', label: 'Menos de 200' },
+      { lo: 200, hi: 250, bg: 'var(--violet-200)', fg: 'var(--ink)', label: '200-249' },
+      { lo: 250, hi: 300, bg: 'var(--violet-300)', fg: 'var(--ink)', label: '250-299' },
+      { lo: 300, hi: Infinity, bg: 'var(--violet)', fg: 'var(--white)', label: '300 o más' }
+    ];
+    function renderShiftGrid() {
+      const host = document.getElementById('chart04b');
+      const colsDef = DAYS.flatMap(dd => SHIFTS.map(sh => ({ day: dd.k, shift: sh.k, label: `${dd.label.slice(0, 3)}. ${sh.label.toLowerCase()}`, full: `${dd.label} por la ${sh.label.toLowerCase()}` })));
+      const head = el('tr', {}, [el('th', { class: 'hm-sector-col', scope: 'col', text: 'Centro' })]
+        .concat(colsDef.map(c => el('th', { scope: 'col' }, [el('span', { class: 'hm-col-city', text: c.label })])))
+        .concat([el('th', { scope: 'col', class: 'hm-global-col' }, [el('span', { class: 'hm-col-city', text: 'Total' })])]));
+      const cellBtn = (n, info, isBest) => {
+        const bin = TURN_BINS.find(b => n >= b.lo && n < b.hi) || TURN_BINS[0];
+        const btn = el('button', { type: 'button', class: `hm-cell-btn${isBest ? ' is-best' : ''}`, style: `background:${bin.bg};color:${bin.fg};`, 'aria-label': `${info.cat}, ${info.val}`, text: fmt(n) });
+        bindTip(btn, info);
+        return btn;
+      };
+      const body = DATA.cities.map(c => el('tr', {}, [el('th', { class: 'hm-row-label', scope: 'row' }, [el('b', { text: c.city }), el('span', { class: 'hm-row-sub', text: c.ccShort || c.cc })])]
+        .concat(colsDef.map(col => {
+          const s = c.shifts.find(x => x.day === col.day && x.shift === col.shift);
+          const isBest = DATA.bestTurno.k === c.k && DATA.bestTurno.day === col.day && DATA.bestTurno.shift === col.shift;
+          return el('td', {}, cellBtn(s.n, { cat: `${c.cc} · ${cap1(dayLong(c.dates[col.day === 'v' ? 0 : 1]))}`, val: `${col.shift === 'm' ? 'Mañana' : 'Tarde'}: ${fmt(s.n)} participantes`, sub: `${fp(pct(s.n, c.t))} del centro${isBest ? ' · turno con más participantes' : ''}` }, isBest));
+        }))
+        .concat([el('td', { class: 'hm-global-col' }, el('span', { class: 'hm-total', text: fmt(c.t) }))])));
+      const totRow = el('tr', { class: 'hm-total-row' }, [el('th', { class: 'hm-row-label', scope: 'row' }, [el('b', { text: 'Total ruta' })])]
+        .concat(colsDef.map(col => el('td', {}, el('span', { class: 'hm-total', text: fmt(DATA.dayShift[col.day + col.shift]) }))))
+        .concat([el('td', { class: 'hm-global-col' }, el('span', { class: 'hm-total', text: fmt(DATA.total) }))]));
+      host.innerHTML = '';
+      host.appendChild(el('div', { class: 'heatmap-scroll' }, el('table', { class: 'heatmap-table kb-heatmap kb-turns' }, [el('thead', {}, head), el('tbody', {}, body.concat([totRow]))])));
+      host.appendChild(el('div', { class: 'hm-ramp', 'aria-hidden': 'true' }, TURN_BINS.map(b => el('span', { class: 'hm-ramp-item' }, [el('span', { class: 'hm-ramp-box', style: `background:${b.bg};` }), `${b.label} participantes`])).concat([el('span', { class: 'hm-ramp-item' }, [el('span', { class: 'hm-ramp-box is-best-key' }), 'Turno con más participantes'])])));
+      renderFigureCaption('cap04b', {
+        fig: 'FIG. 05',
+        caption: 'Participantes en cada uno de los 16 turnos (centro, día y franja). Base: participantes de cada turno.',
+        cols: [{ label: 'Centro', num: false }].concat(colsDef.map(c => ({ label: c.full, num: true }))).concat([{ label: 'Total', num: true }]),
+        rows: DATA.cities.map(c => [c.city].concat(colsDef.map(col => fmt(c.shifts.find(x => x.day === col.day && x.shift === col.shift).n))).concat([fmt(c.t)]))
+          .concat([['Total ruta'].concat(colsDef.map(col => fmt(DATA.dayShift[col.day + col.shift]))).concat([fmt(DATA.total)])])
+      });
+    }
+
+    /* 05 · La ruta, jornada a jornada. */
     function renderRoute() {
       const J = DATA.jornadas;
       const dom = niceDomain(0, Math.max(...J.map(j => j.n)), 4);
-      const api = responsiveChart('chart04', (w) => {
+      const api = responsiveChart('chart05', (w) => {
         const narrow = w < 560;
         const H = narrow ? 300 : 360, top = 30, bottom = narrow ? 70 : 76;
         const groupGap = narrow ? 12 : 48, inner = narrow ? 3 : 6, avgW = narrow ? 44 : 92;
@@ -4530,8 +4772,8 @@
         root.appendChild(svg('text', { x: w, y: ya + 11, 'text-anchor': 'end', class: 'svg-micro kb-avg-label', text: narrow ? fmt(DATA.avgDay) : `jornada: ${fmt(DATA.avgDay)}` }));
         return root;
       });
-      renderFigureCaption('cap04', {
-        fig: 'FIG. 04',
+      renderFigureCaption('cap05', {
+        fig: 'FIG. 06',
         caption: `Base: ${fmt(DATA.total)} participantes en ${J.length} jornadas. En rojo, la jornada con más participantes; la línea discontinua marca la media por jornada y, bajo cada centro, su total.`,
         cols: [{ label: 'Jornada', num: false }, { label: 'Centro', num: false }, { label: 'Participantes', num: true }, { label: 'Frente a la media', num: true }],
         rows: J.map(j => [cap1(dayLong(j.date)), `${j.cc} (${j.city})`, fmt(j.n), signed(pct(j.n - DATA.avgDay, DATA.avgDay))])
@@ -4539,11 +4781,12 @@
       return api;
     }
 
-    /* 05 · Regalos más entregados. */
+
+    /* 06 · Regalos más entregados. */
     function renderGiftBars() {
       const G = DATA.giftsSorted;
       const maxN = Math.max(...G.map(g => g.n));
-      const api = responsiveChart('chart05', (w) => {
+      const api = responsiveChart('chart06', (w) => {
         const narrow = w < 480;
         const labelW = narrow ? 112 : 196, valW = narrow ? 92 : 112, barH = 22, rowH = 40;
         const x0 = labelW, x1 = w - valW;
@@ -4561,8 +4804,8 @@
         });
         return root;
       });
-      renderFigureCaption('cap05', {
-        fig: 'FIG. 05',
+      renderFigureCaption('cap06', {
+        fig: 'FIG. 07',
         caption: `Base: ${fmt(DATA.total)} regalos entregados (${fmt(DATA.tipo.Producto)} productos y ${fmt(DATA.tipo.Cupón)} cupones).`,
         cols: [{ label: 'Regalo', num: false }, { label: 'Tipo', num: false }, { label: 'Entregados', num: true }, { label: '% del total', num: true }],
         rows: G.map(g => [g.name, g.tipo, fmt(g.n), fp(g.pct)])
@@ -4570,7 +4813,7 @@
       return api;
     }
 
-    /* 05b · Mezcla de regalos por ciudad (mapa de calor, % sobre cada centro). */
+    /* 06b · Mezcla de regalos por ciudad (mapa de calor, % sobre cada centro). */
     const HM_BINS = [
       { lo: 0, hi: 5, bg: 'var(--violet-100)', fg: 'var(--ink)', label: 'Menos del 5 %' },
       { lo: 5, hi: 10, bg: 'var(--violet-200)', fg: 'var(--ink)', label: '5-10 %' },
@@ -4579,7 +4822,7 @@
       { lo: 30, hi: 101, bg: 'var(--violet-ink)', fg: 'var(--white)', label: '30 % o más' }
     ];
     function renderHeatmap() {
-      const host = document.getElementById('chart05b');
+      const host = document.getElementById('chart06b');
       const cols = DATA.cities.concat([{ k: 'all', city: 'Total ruta', cc: '', t: DATA.total }]);
       const head = el('tr', {}, [el('th', { class: 'hm-sector-col', scope: 'col', text: 'Regalo' })].concat(cols.map(c => el('th', { scope: 'col', class: c.k === 'all' ? 'hm-global-col' : '' }, [el('span', { class: 'hm-col-city', text: c.city }), el('span', { class: 'hm-col-cc', text: c.k === 'all' ? `${fmt(c.t)}` : `${c.ccShort || c.cc} · ${fmt(c.t)}` })]))));
       const body = DATA.gifts.map(g => el('tr', {}, [el('th', { class: 'hm-row-label', scope: 'row', text: g.short || g.name })].concat(cols.map(c => {
@@ -4593,21 +4836,22 @@
       host.innerHTML = '';
       host.appendChild(el('div', { class: 'heatmap-scroll' }, el('table', { class: 'heatmap-table kb-heatmap' }, [el('thead', {}, head), el('tbody', {}, body)])));
       host.appendChild(el('div', { class: 'hm-ramp', 'aria-hidden': 'true' }, HM_BINS.map(b => el('span', { class: 'hm-ramp-item' }, [el('span', { class: 'hm-ramp-box', style: `background:${b.bg};` }), b.label]))));
-      renderFigureCaption('cap05b', {
-        fig: 'FIG. 06',
+      renderFigureCaption('cap06b', {
+        fig: 'FIG. 08',
         caption: 'Peso de cada regalo dentro de cada centro: cada columna suma 100 %. Base: participantes de cada centro.',
         cols: [{ label: 'Regalo', num: false }].concat(cols.map(c => ({ label: c.city, num: true }))),
         rows: DATA.gifts.map(g => [g.name].concat(cols.map(c => fp(pct(c.k === 'all' ? g.n : g.byCity[c.k], c.t)))))
       });
     }
 
-    /* 06 · Cupones del ciclón de aire por ciudad. */
+
+    /* 07 · Cupones del ciclón de aire por ciudad. */
     function renderCoupons() {
       const C = DATA.cities;
       const tiers = DATA.coupons;
       const maxN = Math.max(...C.map(c => c.nCup));
-      setHTML('legend06', tiers.map(t => `<span class="hm-ramp-item"><span class="legend-swatch" style="background:${TIER_COLOR[t.k]}"></span>${esc(t.short)} (compra ${t.min} €)</span>`).join(''));
-      const api = responsiveChart('chart06', (w) => {
+      setHTML('legend07', tiers.map(t => `<span class="hm-ramp-item"><span class="legend-swatch" style="background:${TIER_COLOR[t.k]}"></span>${esc(t.short)} (compra ${t.min} €)</span>`).join(''));
+      const api = responsiveChart('chart07', (w) => {
         const narrow = w < 480;
         const labelW = narrow ? 90 : 118, valW = narrow ? 70 : 168, barH = 26, rowH = 52;
         const x0 = labelW, x1 = w - valW;
@@ -4633,8 +4877,8 @@
         });
         return root;
       });
-      renderFigureCaption('cap06', {
-        fig: 'FIG. 07',
+      renderFigureCaption('cap07', {
+        fig: 'FIG. 09',
         caption: `Base: ${fmt(DATA.cupN)} cupones ganados en el ciclón de aire. A la derecha, cupones sobre el total de participantes de cada centro.`,
         cols: [{ label: 'Ciudad', num: false }].concat(tiers.map(t => ({ label: t.short, num: true }))).concat([{ label: 'Cupones', num: true }, { label: '% del centro', num: true }, { label: 'Compra mínima media', num: true }]),
         rows: C.map(c => [c.city].concat(tiers.map(t => fmt(t.byCity[c.k]))).concat([fmt(c.nCup), fp(c.cupShare), `${fmt(c.ticket, 1)} €`]))
@@ -4642,14 +4886,21 @@
       return api;
     }
 
-    /* ── Textos: se escriben desde los datos ─────────────────────── */
+
+    /* ── Titulares y textos: se escriben desde los datos ──────────── */
+    function setHeadline(id, lines) {
+      const h = document.getElementById(id);
+      if (!h) return;
+      h.innerHTML = lines.map(l => `<span class="line"><span class="line-inner">${l}</span></span>`).join('');
+    }
+
     function updateHeroAndChrome() {
       const d = DATA;
       const kpis = [
         { v: d.total, dec: 0, cap: 'participantes, uno por regalo entregado' },
-        { v: d.avgDay, dec: 0, cap: `participantes por jornada de media (${d.jornadas.length} jornadas)` },
-        { v: d.cupN, dec: 0, cap: `cupones ganados en el ciclón de aire (${fp(pct(d.cupN, d.total))})` },
-        { v: d.dayDelta, dec: 1, cap: `más participantes el sábado que el viernes`, pre: d.dayDelta >= 0 ? '+' : '−', suf: '\u00a0%' }
+        { v: d.tShare, dec: 1, suf: '\u00a0%', cap: `de los participantes llegaron por la tarde (${fmt(d.tarde)})` },
+        { v: d.dayDelta, dec: 1, cap: `más participantes el sábado (${fmt(d.s)}) que el viernes (${fmt(d.v)})`, pre: d.dayDelta >= 0 ? '+' : '−', suf: '\u00a0%' },
+        { v: d.cupN, dec: 0, cap: `cupones ganados en el ciclón de aire (${fp(pct(d.cupN, d.total))} de los regalos)` }
       ];
       kpis.forEach((k, i) => {
         const node = document.getElementById('kpiVal' + i);
@@ -4661,188 +4912,432 @@
     }
 
     function writeNarrative() {
-      const d = DATA, rk = d.ranking, lead = rk[0], last = rk[rk.length - 1];
-      const mid = rk.slice(1, -1);
-      setHTML('p02a', `${esc(lead.cc)} (${esc(lead.city)}) reunió <b>${fmt(lead.t)} participantes</b>, el ${fp(lead.pct)} de toda la ruta y un ${fmt(pct(lead.t - last.t, last.t), 0)}\u00a0% más que ${esc(last.cc)} (${esc(last.city)}), la plaza con menos volumen (${fmt(last.t)}). ${mid.map(c => `${esc(c.city)} (${fmt(c.t)})`).join(' y ')} completan el ranking con cifras parejas.`);
-      const others = rk.slice(1).map(c => c.perDay);
-      setHTML('p02b', `Todos los centros tuvieron dos jornadas, así que la comparación es directa: ${esc(lead.city)} promedió <b>${fmt(lead.perDay)} participantes por jornada</b>, un ${fmt(pct(lead.perDay - d.avgDay, d.avgDay), 0)}\u00a0% por encima de la media de la ruta (${fmt(d.avgDay)}). El resto se mueve en una franja estrecha, entre ${fmt(Math.min(...others))} y ${fmt(Math.max(...others))} por jornada.`);
+      const d = DATA, rk = d.ranking, lead = rk[0], last = rk[rk.length - 1], mid = rk.slice(1, -1);
+      const gap = pct(lead.t - last.t, last.t);
 
+      /* 02 · Ciudades */
+      setHeadline('h02', lead.pct >= 100 / 3
+        ? [`${esc(lead.city)} reúne más`, 'de un tercio de la', '<em>participación</em>.']
+        : gap < 25 ? [`${esc(lead.city)} lidera`, 'una ruta muy', '<em>equilibrada</em>.'] : [`${esc(lead.city)} lidera`, 'la <em>participación</em>.']);
+      setHTML('p02a', `${esc(lead.cc)} (${esc(lead.city)}) encabeza la ruta con <b>${fmt(lead.t)} participantes</b>, el ${fp(lead.pct)} del total. Le siguen ${joinY(mid.map(c => `${esc(c.city)} (${fmt(c.t)})`))}, y cierra ${esc(last.cc)} (${esc(last.city)}) con ${fmt(last.t)}: entre la primera y la última plaza hay un ${fmt(gap, 0)}\u00a0% de diferencia.`);
+      setHTML('p02b', `Con dos jornadas por centro, la comparación es directa: ${esc(lead.city)} promedió <b>${fmt(lead.perDay)} participantes por jornada</b>, un ${fmt(pct(lead.perDay - d.avgDay, d.avgDay), 0)}\u00a0% por encima de la media de la ruta (${fmt(d.avgDay)}). ${esc(last.city)}, la plaza con menos volumen, se quedó en ${fmt(last.perDay)} por jornada.`);
+
+      /* 03 · Viernes y sábado */
       const byDelta = [...d.cities].sort((a, b) => b.delta - a.delta);
-      const top = byDelta[0];
-      const allUp = d.cities.every(c => c.s >= c.v);
+      const top = byDelta[0], rest = byDelta.slice(1);
+      const allUp = d.cities.every(c => c.s > c.v);
+      setHeadline('h03', d.dayDelta >= 0
+        ? (allUp ? ['El sábado gana en', 'todas las plazas, sobre', `todo en <em>${esc(top.city)}</em>.`] : ['El sábado gana', 'en el conjunto', 'de la <em>ruta</em>.'])
+        : ['El viernes rinde', 'más que el <em>sábado</em>.']);
       setText('lead03', signed(d.dayDelta));
       setText('lead03cap', `más participantes el sábado (${fmt(d.s)}) que el viernes (${fmt(d.v)})`);
       const extraTot = d.s - d.v;
-      setHTML('p03a', `${allUp ? 'El sábado supera al viernes en los cuatro centros' : 'El sábado supera al viernes en el conjunto de la ruta'}, pero con intensidades muy distintas. En ${esc(top.cc)} el salto fue del <b>${fp(top.delta)}</b> (de ${fmt(top.v)} a ${fmt(top.s)}): ${esc(top.city)} aporta ${fmt(top.extra)} de los ${fmt(extraTot)} participantes extra del sábado, el ${fmt(pct(top.extra, extraTot), 0)}\u00a0%.`);
-      const rest = byDelta.slice(1).sort((a, b) => a.delta - b.delta);
-      setHTML('p03b', `En ${joinY(rest.map(c => `${esc(c.city)} (${signed(c.delta)})`))} los dos días rinden de forma parecida. El viernes no es un día flojo: sin ${esc(lead.city)}, sostiene casi el mismo volumen que el sábado (${fmt(d.outLeader.v)} frente a ${fmt(d.outLeader.s)}, ${signed(d.outLeader.delta)}).`);
+      setHTML('p03a', `${allUp ? 'El sábado supera al viernes en los cuatro centros' : 'El sábado supera al viernes en el conjunto de la ruta'}, con el mayor salto en ${esc(top.cc)}: <b>${signed(top.delta)}</b> (de ${fmt(top.v)} a ${fmt(top.s)}). ${esc(top.city)} aporta ${fmt(top.extra)} de los ${fmt(extraTot)} participantes extra del sábado, el ${fmt(pct(top.extra, extraTot), 0)}\u00a0%.`);
+      const dT = pct(d.dayShift.st - d.dayShift.vt, d.dayShift.vt), dM = pct(d.dayShift.sm - d.dayShift.vm, d.dayShift.vm);
+      setHTML('p03b', `En ${joinY(rest.map(c => esc(c.city)))} el sábado también sube, entre un ${fmt(Math.min(...rest.map(c => c.delta)), 0)}\u00a0% y un ${fmt(Math.max(...rest.map(c => c.delta)), 0)}\u00a0%. La diferencia se nota sobre todo ${dT >= dM ? 'por la tarde' : 'por la mañana'}: ${fmt(d.dayShift.st)} participantes el sábado por la tarde frente a ${fmt(d.dayShift.vt)} el viernes (${signed(dT)}), mientras que las mañanas pasan de ${fmt(d.dayShift.vm)} a ${fmt(d.dayShift.sm)} (${signed(dM)}).`);
 
+      /* 04 · Mañana y tarde */
+      setHeadline('h04', d.tShare >= 50
+        ? [`${cap1(fracPhrase(d.tShare))}`, 'participantes llegaron', 'por la <em>tarde</em>.']
+        : [`${cap1(fracPhrase(100 - d.tShare))}`, 'participantes llegaron', 'por la <em>mañana</em>.']);
+      setText('lead04', fp(d.tShare));
+      setText('lead04cap', `de los participantes llegaron por la tarde (${fmt(d.tarde)} frente a ${fmt(d.m)} por la mañana)`);
+      const heavy = d.cities.filter(c => c.tShare >= 60), balanced = d.cities.filter(c => c.tShare < 55);
+      const mLead = [...d.cities].sort((a, b) => b.m - a.m), bt = d.bestTurno, wt = d.worstTurno;
+      setHTML('p04a', `La tarde reúne el <b>${fp(d.tShare)}</b> de la participación.${heavy.length ? ` En ${joinY(heavy.map(c => esc(c.city)))} casi duplica a la mañana: entre el ${fmt(Math.min(...heavy.map(c => c.tShare)), 0)}\u00a0% y el ${fmt(Math.max(...heavy.map(c => c.tShare)), 0)}\u00a0% de sus participantes llegaron por la tarde.` : ''}${balanced.length ? ` ${joinY(balanced.map(c => esc(c.city)))} es la excepción: reparte su público casi a partes iguales (${joinY(balanced.map(c => `${fp(c.mShare)} por la mañana`))}), y sus ${fmt(mLead[0].m)} participantes de mañana superan a los de cualquier otra plaza.` : ''}`);
+      const sameCity = bt.k === wt.k;
+      setHTML('p04b', `El turno con más participantes de toda la ruta fue el ${dayLong(bt.date)} por la tarde en ${esc(bt.cc)}: <b>${fmt(bt.n)}</b>, el ${fmt(pct(bt.n, d.cities.find(c => c.k === bt.k).t), 0)}\u00a0% de todo lo que hizo ese centro. El más bajo, la ${wt.shift === 'm' ? 'mañana' : 'tarde'} del ${dayLong(wt.date)} ${sameCity ? 'en el mismo centro' : `en ${esc(wt.cc)}`} (${fmt(wt.n)}).`);
+
+      /* 05 · La ruta */
       const best = d.best, worst = d.worst;
-      const route = d.cities;
-      const afterLead = route.slice(route.findIndex(c => c.k === worst.k));
+      const minCity = [...d.cities].sort((a, b) => a.t - b.t)[0];
+      const after = d.cities.slice(d.cities.findIndex(c => c.k === minCity.k));
+      const growing = after.length > 1 && after.every((c, i) => i === 0 || c.t > after[i - 1].t);
+      setHeadline('h05', growing ? [`Desde ${esc(minCity.city)},`, 'cada parada suma', '<em>más</em>.'] : ['La ruta, jornada', 'a <em>jornada</em>.']);
       const halloween = best.date.slice(5) === '10-31' ? ' Coincidió con Halloween.' : '';
-      setHTML('p04a', `La ruta arrancó con su mejor jornada: el ${dayLong(best.date)} en ${esc(best.cc)}, con <b>${fmt(best.n)} participantes</b>, un ${fmt(pct(best.n - d.avgDay, d.avgDay), 0)}\u00a0% por encima de la media por jornada (${fmt(d.avgDay)}).${halloween}`);
-      const steps = afterLead.map((c, i) => i === 0 ? `${fmt(c.t)} en ${esc(c.city)}` : `${fmt(c.t)} en ${esc(c.city)} (${signed(pct(c.t - afterLead[i - 1].t, afterLead[i - 1].t))})`);
-      const growing = afterLead.every((c, i) => i === 0 || c.t > afterLead[i - 1].t);
-      setHTML('p04b', `Tras el pico de Madrid llegó la jornada más baja, en ${esc(worst.cc)} (${fmt(worst.n)}, ${dayLong(worst.date)}). ${growing ? 'Desde ahí, cada parada mejoró a la anterior' : 'Después, la ruta evolucionó así'}: ${joinY(steps)}.`);
+      setHTML('p05a', `La mejor jornada fue el ${dayLong(best.date)} en ${esc(best.cc)}, con <b>${fmt(best.n)} participantes</b>, un ${fmt(pct(best.n - d.avgDay, d.avgDay), 0)}\u00a0% por encima de la media por jornada (${fmt(d.avgDay)}).${halloween} La más baja, el ${dayLong(worst.date)} en ${esc(worst.cc)} (${fmt(worst.n)}).`);
+      const steps = after.map((c, i) => i === 0 ? `${fmt(c.t)} en ${esc(c.city)}` : `${fmt(c.t)} en ${esc(c.city)} (${signed(pct(c.t - after[i - 1].t, after[i - 1].t))})`);
+      setHTML('p05b', growing
+        ? `${esc(minCity.cc)} fue la parada con menos volumen. Desde ahí, cada centro mejoró al anterior: ${joinY(steps)}.`
+        : `Por centros, la ruta sumó ${joinY(d.cities.map(c => `${fmt(c.t)} en ${esc(c.city)}`))}.`);
 
-      const g = d.giftsSorted, top2 = g.slice(0, 2), lowCup = d.coupons.filter(c => c.dto > 10);
-      setHTML('p05a', `${esc(cap1(top2[0].art))} (${fmt(top2[0].n)}) y ${esc(top2[1].art)} (${fmt(top2[1].n)}) concentran el <b>${fp(pct(top2[0].n + top2[1].n, d.total))}</b> de los regalos. En el otro extremo, los cupones de 15 € y 20 € suman ${fmt(lowCup.reduce((a, c) => a + c.n, 0))}, el ${fp(pct(lowCup.reduce((a, c) => a + c.n, 0), d.total))}.`);
-      const leadProd = d.gifts.filter(x => x.tipo === 'Producto').reduce((a, x) => a + x.byCity[lead.k], 0);
+      /* 06 · Regalos */
+      const g = d.giftsSorted, top2 = g.slice(0, 2), hiCup = d.coupons.filter(c => c.dto > 10), hiN = hiCup.reduce((a, c) => a + c.n, 0);
+      const top2Share = pct(top2[0].n + top2[1].n, d.total);
+      setHeadline('h06', top2Share >= 50 ? ['Dos regalos se', 'llevan más de la mitad', 'del <em>reparto</em>.'] : ['Así se repartieron', 'los <em>regalos</em>.']);
+      setHTML('p06a', `${esc(cap1(top2[0].art))} (${fmt(top2[0].n)}) y ${esc(top2[1].art)} (${fmt(top2[1].n)}) concentran el <b>${fp(top2Share)}</b> de los regalos. En el otro extremo, los cupones de 15 € y 20 € suman ${fmt(hiN)}, el ${fp(pct(hiN, d.total))}.`);
+      const prodLead = [...d.cities].sort((a, b) => b.prodShare - a.prodShare)[0];
       const topIn = c => d.gifts.reduce((a, x) => (x.byCity[c.k] > a.byCity[c.k] ? x : a));
+      const c10 = d.gifts.find(x => x.k === 'c10');
       const c10Cities = d.cities.filter(c => topIn(c).k === 'c10');
-      setHTML('p05b', `El reparto cambia según la plaza. En ${esc(lead.city)}, ${fmt(pct(leadProd, lead.t), 0)} de cada 100 regalos fueron productos, con ${esc(topIn(lead).art)} a la cabeza. ${c10Cities.length ? `En ${joinY(c10Cities.map(c => esc(c.city)))} el regalo más repartido fue el cupón de 10 €, con ${joinY(c10Cities.map(c => 'el ' + fp(pct(d.gifts.find(x => x.k === 'c10').byCity[c.k], c.t))))} de los regalos de cada centro.` : ''}`);
+      setHTML('p06b', `El reparto cambia según la plaza. En ${esc(prodLead.city)}, ${fmt(prodLead.prodShare, 0)} de cada 100 regalos fueron productos, con ${esc(topIn(prodLead).art)} a la cabeza.${c10Cities.length ? ` En ${joinY(c10Cities.map(c => esc(c.city)))} el regalo más repartido fue el cupón de 10 €, con ${joinY(c10Cities.map(c => 'el ' + fp(pct(c10.byCity[c.k], c.t))))} de los regalos de cada centro.` : ''}`);
 
-      const c10 = d.coupons.find(c => c.k === 'c10');
-      const hiCity = [...d.cities].sort((a, b) => b.highCupShare - a.highCupShare)[0];
-      const othersHi = d.cities.filter(c => c.k !== hiCity.k).map(c => c.highCupShare);
-      const othersTicket = d.cities.filter(c => c.k !== hiCity.k).map(c => c.ticket);
-      const lowCupCity = [...d.cities].sort((a, b) => a.cupShare - b.cupShare)[0];
-      setText('strip06a', fmt(d.cupN));
-      setText('strip06b', `${fmt(d.cupMin)} €`);
-      setText('strip06c', `${fmt(d.cupDto)} €`);
-      setHTML('p06a', `Los cupones son el ${fp(pct(d.cupN, d.total))} de los regalos. Tres de cada cuatro fueron de 10 € (<b>${fp(pct(c10.n, d.cupN))}</b>), el escalón de entrada, con una compra mínima de 40 €.`);
-      setHTML('p06b', `${esc(hiCity.city)} destaca por el valor del premio: el <b>${fp(hiCity.highCupShare)}</b> de sus cupones fueron de 15 € o 20 €, frente al ${fmt(Math.min(...othersHi), 0)}-${fmt(Math.max(...othersHi), 0)}\u00a0% del resto, lo que sube su compra mínima media a ${fmt(hiCity.ticket, 1)} € por cupón (${fmt(Math.min(...othersTicket), 1)} € en las demás plazas). ${esc(lowCupCity.city)}, en cambio, apenas repartió cupones: el ${fp(lowCupCity.cupShare)} de sus regalos${lowCupCity.k === 'mad' && d.counts.mad.c15.v === 0 ? ', y el viernes no salió ningún cupón de 15 €' : ''}.`);
-    }
-
-    /* 07 · Lecturas de negocio y recomendaciones. */
-    function renderReads() {
-      const d = DATA, rk = d.ranking, lead = rk[0], last = rk[rk.length - 1];
-      const g = d.giftsSorted;
+      /* 07 · Cupones */
       const hiCity = [...d.cities].sort((a, b) => b.highCupShare - a.highCupShare)[0];
       const lowCupCity = [...d.cities].sort((a, b) => a.cupShare - b.cupShare)[0];
       const othersCup = d.cities.filter(c => c.k !== lowCupCity.k).map(c => c.cupShare);
-      const afterIdx = d.cities.findIndex(c => c.k === d.worst.k);
-      const after = d.cities.slice(afterIdx);
+      const noC15Morning = d.counts[lowCupCity.k].v.m.g.c15 === 0;
+      const peak = d.cupPeak, peakC10 = d.counts[peak.k][peak.day][peak.shift].g.c10;
+      setText('strip07a', fmt(d.cupN));
+      setText('strip07b', `${fmt(d.cupMin)} €`);
+      setText('strip07c', `${fmt(d.cupDto)} €`);
+      setHTML('p07a', `Los cupones son el ${fp(pct(d.cupN, d.total))} de los regalos. ${cap1(fracPhrase(pct(c10.n, d.cupN)))} fueron de 10 € (<b>${fp(pct(c10.n, d.cupN))}</b>), el escalón de entrada, con una compra mínima de 40 €. El pico llegó el ${dayLong(peak.date)} por la ${peak.shift === 'm' ? 'mañana' : 'tarde'} en ${esc(peak.cc)}: ${fmt(peak.nCup)} cupones en un solo turno, ${fmt(peakC10)} de ellos de 10 €.`);
+      setHTML('p07b', `${esc(lowCupCity.city)} apenas repartió cupones: el <b>${fp(lowCupCity.cupShare)}</b> de sus regalos, frente al ${fmt(Math.min(...othersCup), 0)}-${fmt(Math.max(...othersCup), 0)}\u00a0% del resto${noC15Morning ? ', y la mañana del viernes no salió ningún cupón de 15 €' : ''}. ${esc(hiCity.city)} es la plaza con más cupones de 15 € y 20 € (${fp(hiCity.highCupShare)} de los suyos) y la compra mínima media más alta, ${fmt(hiCity.ticket, 1)} € por cupón.`);
+    }
+
+    /* 08 · Lecturas de negocio y recomendaciones. */
+    function renderReads() {
+      const d = DATA, rk = d.ranking, lead = rk[0];
+      const g = d.giftsSorted;
+      const byDelta = [...d.cities].sort((a, b) => b.delta - a.delta);
+      const lowCupCity = [...d.cities].sort((a, b) => a.cupShare - b.cupShare)[0];
+      const othersCup = d.cities.filter(c => c.k !== lowCupCity.k).map(c => c.cupShare);
+      const minCity = [...d.cities].sort((a, b) => a.t - b.t)[0];
+      const after = d.cities.slice(d.cities.findIndex(c => c.k === minCity.k));
+      const growing = after.length > 1 && after.every((c, i) => i === 0 || c.t > after[i - 1].t);
       const stepTxt = after.slice(1).map((c, i) => signed(pct(c.t - after[i].t, after[i].t))).join(' y ');
+      const leadShifts = lead.shifts.map(s => s.n);
+      const heavy = d.cities.filter(c => c.tShare >= 60), balanced = d.cities.filter(c => c.tShare < 55);
+      const bt = d.bestTurno, peak = d.cupPeak, peakC10 = d.counts[peak.k][peak.day][peak.shift].g.c10;
+      const noC15Morning = d.counts[lowCupCity.k].v.m.g.c15 === 0;
       const reads = [
-        { k: 'Ciudad más eficiente', h: `${lead.city}, con ${fmt(lead.perDay)} participantes por jornada`, p: `${lead.cc} supera en un ${fmt(pct(lead.perDay - d.avgDay, d.avgDay), 0)}\u00a0% la media de la ruta y aporta el ${fp(lead.pct)} del total con las mismas dos jornadas que el resto. Es la referencia para dimensionar equipo y stock en plazas grandes.` },
-        { k: 'Día de mayor rendimiento', h: `El sábado, y sobre todo el ${dayLong(d.best.date).replace(/^\S+ /, '')}`, p: `Los sábados suman un ${fp(d.dayDelta)} más de participantes que los viernes, y la mejor jornada de la ruta fue el sábado de ${d.best.city} (${fmt(d.best.n)}). Sin ${lead.city}, la diferencia entre días se queda en un ${fp(d.outLeader.delta)}.` },
-        { k: 'Concentración', h: 'Una plaza y dos regalos explican buena parte del resultado', p: `${lead.city} reúne el ${fp(lead.pct)} de los participantes, y ${g[0].art} y ${g[1].art}, el ${fp(pct(g[0].n + g[1].n, d.total))} de los regalos. Cualquier rotura de stock en esos dos regalos se nota en el total.` },
-        { k: 'Patrón', h: `Tras ${lead.city}, cada parada mejora a la anterior`, p: `${joinY(after.map(c => c.cc))} crecen de forma escalonada (${stepTxt}). Puede reflejar el tamaño de cada plaza, pero también un equipo que gana rodaje; conviene confirmarlo en la próxima ruta.` },
-        { k: 'Resultado inesperado', warn: true, h: `${lowCupCity.city} apenas repartió cupones`, p: `Solo el ${fp(lowCupCity.cupShare)} de sus regalos fueron cupones, frente al ${fmt(Math.min(...othersCup), 0)}-${fmt(Math.max(...othersCup), 0)}\u00a0% del resto${lowCupCity.k === 'mad' && d.counts.mad.c15.v === 0 ? ', y el viernes no salió ningún cupón de 15 €' : ''}. Apunta a un ciclón de aire con otra configuración o con menos cupones en la primera parada.` },
-        { k: 'Oportunidad', h: `${hiCity.city}: menos volumen, cupones de más valor`, p: `${hiCity.city === last.city ? 'Es la plaza con menos participantes, pero su' : 'Su'} compra mínima media por cupón (${fmt(hiCity.ticket, 1)} €) es la más alta de la ruta. Medir el canje diría si ese valor se convierte en ventas.` }
+        { k: 'Ciudad más eficiente', h: `${lead.city}, con ${fmt(lead.perDay)} participantes por jornada`, p: `${lead.cc} supera en un ${fmt(pct(lead.perDay - d.avgDay, d.avgDay), 0)}\u00a0% la media de la ruta (${fmt(d.avgDay)}) y es además la plaza más regular: sus cuatro turnos se mueven entre ${fmt(Math.min(...leadShifts))} y ${fmt(Math.max(...leadShifts))} participantes.` },
+        { k: 'Día de mayor rendimiento', h: `El sábado, con un ${fp(d.dayDelta)} más de participantes`, p: `Los sábados suman ${fmt(d.s)} participantes frente a ${fmt(d.v)} los viernes. La mejor jornada fue el sábado de ${d.best.city} (${fmt(d.best.n)}) y el mayor salto respecto al viernes, ${byDelta[0].city} (${signed(byDelta[0].delta)}).` },
+        { k: 'Franja con mejor respuesta', h: `La tarde, con el ${fp(d.tShare)} de los participantes`, p: `${heavy.length ? `En ${heavy.length === 3 ? 'tres de las cuatro plazas' : joinY(heavy.map(c => c.city))} la tarde casi duplica a la mañana. ` : ''}El turno récord fue el ${dayLong(bt.date).split(' ')[0]} por la tarde en ${bt.cc} (${fmt(bt.n)}).${balanced.length ? ` Solo ${joinY(balanced.map(c => c.city))} rinde igual por la mañana.` : ''}` },
+        { k: 'Patrón', h: growing ? `Desde ${minCity.city}, cada parada mejora a la anterior` : 'Una ruta sin grandes altibajos', p: growing ? `${joinY(after.map(c => c.cc))} crecen de forma escalonada (${stepTxt}). Puede reflejar el tamaño de cada plaza o un equipo que gana rodaje; conviene confirmarlo en la próxima ruta.` : `Entre la plaza con más participantes y la que menos hay un ${fmt(pct(lead.t - minCity.t, minCity.t), 0)}\u00a0% de diferencia.` },
+        { k: 'Resultado inesperado', warn: true, h: `${lowCupCity.city} apenas repartió cupones`, p: `Solo el ${fp(lowCupCity.cupShare)} de sus regalos fueron cupones, frente al ${fmt(Math.min(...othersCup), 0)}-${fmt(Math.max(...othersCup), 0)}\u00a0% del resto${noC15Morning ? ', y la mañana del viernes no salió ningún cupón de 15 €' : ''}. Apunta a un ciclón de aire con otra configuración o con menos cupones en esa parada.` },
+        { k: 'Concentración', h: 'Dos regalos explican más de la mitad del reparto', p: `${cap1(g[0].art)} y ${g[1].art} suman el ${fp(pct(g[0].n + g[1].n, d.total))} de los regalos, y el ${dayLong(peak.date).split(' ')[0]} por la tarde en ${peak.cc} salieron ${fmt(peakC10)} cupones de 10 € en un solo turno. Una rotura de stock en esos regalos se nota en el total.` }
       ];
+      if (pct(g[0].n + g[1].n, d.total) < 50) reads[5].h = 'Los regalos más repartidos';
       setHTML('reads', reads.map(r => `<article class="read-card${r.warn ? ' is-warn' : ''}"><span class="micro-upper">${esc(r.k)}</span><h3 class="h3-sub">${esc(r.h)}</h3><p>${esc(r.p)}</p></article>`).join(''));
       const recs = [
-        { h: 'Refuerza el sábado en las plazas grandes', p: `Más equipo y stock donde el sábado tira, como en ${lead.city}; en las plazas medianas, el viernes rinde casi igual y merece el mismo esfuerzo.` },
-        { h: 'Asegura stock de lo que más sale', p: `${cap1(g[0].art)} y ${g[1].art} cubren más de la mitad de los regalos; planifica su reposición por jornada.` },
+        { h: 'Refuerza las tardes y los sábados', p: `La tarde reúne ${fracPhrase(d.tShare)} participantes y el sábado suma un ${fp(d.dayDelta)} más: concentra ahí equipo y stock.` },
+        { h: 'Asegura stock de lo que más sale', p: `${cap1(g[0].art)} y ${g[1].art} cubren más de la mitad de los regalos; planifica su reposición por turno.` },
         { h: 'Unifica la mecánica del ciclón de aire', p: 'La misma configuración y el mismo reparto de cupones en todas las paradas permiten comparar centros en igualdad de condiciones.' },
         { h: 'Mide el canje de los cupones', p: 'Códigos únicos por centro para pasar de participación a ventas y calcular el retorno real de la activación.' },
-        { h: 'Registra la franja horaria', p: 'Anota las entregas por día y tramo (mañana y tarde) para ajustar turnos a las horas de más afluencia.' }
+        { h: 'Registra la hora de cada entrega', p: 'Las franjas de mañana y tarde ya muestran el patrón; con la hora se podrían ajustar los turnos a los picos de afluencia.' }
       ];
       setHTML('recs', recs.map(r => `<li class="recs-item"><b>${esc(r.h)}</b><span>${esc(r.p)}</span></li>`).join(''));
     }
 
-    /* 08 · Galería tipo carrusel de Instagram (fotos en Google Drive). */
+    /* ═══ 09 · Galería tipo carrusel de Instagram ════════════════════
+       Cada foto prueba sus fuentes en orden y solo se descarta si fallan
+       todas (con un reintento para las remotas):
+         1) carpeta local PHOTO_ROOT junto a index.html, con las mismas
+            subcarpetas que en Drive (p. ej. Fotos_Kiabi/rio shopping/…);
+         2) Google Drive (lh3.googleusercontent.com y drive.google.com/thumbnail),
+            que solo funciona si el archivo se comparte con «cualquier
+            persona con el enlace».
+       Una foto que no carga se retira del carrusel (que se recalcula) en
+       lugar de mostrar «Foto no disponible». */
+    const PHOTO_ROOT = 'Fotos_Kiabi';
+    const PHOTO_SOURCES = ['local', 'drive'];
     const GALLERY = [
-      { k: 'mad', media: [
-        { id: '1YQd4Xx4OLjLkKPHQghQOk04lQG57skx6', when: '2026-10-31T12:20' },
-        { id: '1mdlClwGOcif8TX8uKE_9KawyofQsziBQ', when: '2026-10-31T16:38', video: true },
-        { id: '1c7cJfraYo8hBECPgazwWF_VcXN0e41X7', when: '2026-10-31T19:23' }
+      { k: 'mad', folder: 'parque_corredor', media: [
+        { id: '1YQd4Xx4OLjLkKPHQghQOk04lQG57skx6', file: 'WhatsApp Image 2026-10-31 at 12.20.12.jpeg', when: '2026-10-31T12:20' },
+        { id: '1mdlClwGOcif8TX8uKE_9KawyofQsziBQ', file: 'WhatsApp Video 2026-10-31 at 16.38.11.mp4', when: '2026-10-31T16:38', video: true },
+        { id: '1c7cJfraYo8hBECPgazwWF_VcXN0e41X7', file: 'WhatsApp Image 2026-10-31 at 19.23.41.jpeg', when: '2026-10-31T19:23' }
       ] },
-      { k: 'vll', media: [
-        { id: '1xBRfX50mq7t0O2poh2-JYQrJeEJ1iOwt', src: 'Fotos_Kiabi/rio shopping/WhatsApp Image 2026-11-06 at 16.46.04.jpeg', when: '2026-11-06T16:46' },
-        { id: '1pOxGLEbxKm_8mUlyLnTVGgTIb7m7mwC7', src: 'Fotos_Kiabi/rio shopping/WhatsApp Image 2026-11-06 at 17.03.52.jpeg', when: '2026-11-06T17:03' },
-        { id: '1Ut_OAGDp30LSQbZO3DqdkxUN-W8et5ye', src: 'Fotos_Kiabi/rio shopping/WhatsApp Image 2026-11-06 at 19.25.12.jpeg', when: '2026-11-06T19:25' },
-        { id: '18zY8a12inaQ9fteqgmzH1y0kARldXnsE', src: 'Fotos_Kiabi/rio shopping/WhatsApp Image 2026-11-07 at 16.35.12.jpeg', when: '2026-11-07T16:35' },
-        { id: '10zXHBkuAdb_Uw_twWbES_lCrKS9woxK2', src: 'Fotos_Kiabi/rio shopping/WhatsApp Image 2026-11-07 at 19.42.04.jpeg', when: '2026-11-07T19:42' }
+      { k: 'vll', folder: 'rio shopping', media: [
+        { id: '1xBRfX50mq7t0O2poh2-JYQrJeEJ1iOwt', file: 'WhatsApp Image 2026-11-06 at 16.46.04.jpeg', when: '2026-11-06T16:46' },
+        { id: '1pOxGLEbxKm_8mUlyLnTVGgTIb7m7mwC7', file: 'WhatsApp Image 2026-11-06 at 17.03.52.jpeg', when: '2026-11-06T17:03' },
+        { id: '1Ut_OAGDp30LSQbZO3DqdkxUN-W8et5ye', file: 'WhatsApp Image 2026-11-06 at 19.25.12.jpeg', when: '2026-11-06T19:25' },
+        { id: '18zY8a12inaQ9fteqgmzH1y0kARldXnsE', file: 'WhatsApp Image 2026-11-07 at 16.35.12.jpeg', when: '2026-11-07T16:35' },
+        { id: '10zXHBkuAdb_Uw_twWbES_lCrKS9woxK2', file: 'WhatsApp Image 2026-11-07 at 19.42.04.jpeg', when: '2026-11-07T19:42' }
       ] },
-      { k: 'vlc', media: [
-        { id: '14EvHxZUad8J0sqTuNZFpRlMvABd-r8X0', when: '2026-11-13T14:03' },
-        { id: '1EJvUkx192whX7JHYp7mceis8X0PNLb1U', when: '2026-11-13T15:58' },
-        { id: '1cnEJ4Gyh8GWMBoB9vTpUYIw0SkPMiJQI', when: '2026-11-13T18:56' },
-        { id: '1gN1RjHFd95VEdw3uZmGryWtlUBATWTZ6', when: '2026-11-14T19:02' }
+      { k: 'vlc', folder: 'arena', media: [
+        { id: '14EvHxZUad8J0sqTuNZFpRlMvABd-r8X0', file: 'WhatsApp Image 2026-11-13 at 14.03.45.jpeg', when: '2026-11-13T14:03' },
+        { id: '1EJvUkx192whX7JHYp7mceis8X0PNLb1U', file: 'WhatsApp Image 2026-11-13 at 15.58.07.jpeg', when: '2026-11-13T15:58' },
+        { id: '1cnEJ4Gyh8GWMBoB9vTpUYIw0SkPMiJQI', file: 'WhatsApp Image 2026-11-13 at 18.56.53.jpeg', when: '2026-11-13T18:56' },
+        { id: '1gN1RjHFd95VEdw3uZmGryWtlUBATWTZ6', file: 'WhatsApp Image 2026-11-14 at 19.02.15.jpeg', when: '2026-11-14T19:02' }
       ] }
     ];
-    const driveImg = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1200`;
+    const localUrl = (folder, file) => [PHOTO_ROOT, folder, file].map(encodeURIComponent).join('/');
+    const driveUrls = id => [
+      `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w1600`,
+      `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1600`
+    ];
     const driveVideo = id => `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
     const whenLabel = iso => `${cap1(dayLong(iso))}, ${iso.slice(11, 16)}`;
+    const photoCandidates = (post, m) => PHOTO_SOURCES.flatMap(s => (s === 'local' ? [{ url: localUrl(post.folder, m.file), remote: false }] : driveUrls(m.id).map(url => ({ url, remote: true }))));
+    const wait = (ms, signal) => new Promise(res => { const t = setTimeout(res, ms); if (signal) signal.addEventListener('abort', () => { clearTimeout(t); res(); }, { once: true }); });
 
+    /* Carga una imagen fuera del DOM: resuelve solo con píxeles reales. */
+    function loadImage(url, signal, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+        if (signal && signal.aborted) { reject(new Error('cancelada')); return; }
+        const img = new Image();
+        let done = false;
+        const finish = (ok, why) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          img.onload = img.onerror = null;
+          if (signal) signal.removeEventListener('abort', onAbort);
+          if (ok) resolve(img); else reject(new Error(why));
+        };
+        const onAbort = () => { img.src = ''; finish(false, 'cancelada'); };
+        const timer = setTimeout(() => finish(false, 'tiempo agotado'), timeoutMs);
+        if (signal) signal.addEventListener('abort', onAbort, { once: true });
+        img.decoding = 'async';
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => ((img.naturalWidth > 1 && img.naturalHeight > 1) ? finish(true) : finish(false, 'imagen vacía'));
+        img.onerror = () => finish(false, 'error de carga');
+        img.src = url;
+      });
+    }
+    /* Prueba las fuentes en orden; las remotas se reintentan una vez. */
+    async function loadFirst(cands, signal) {
+      const tried = [];
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const list = attempt === 0 ? cands : cands.filter(c => c.remote);
+        if (attempt === 1) { if (!list.length) break; await wait(1500, signal); }
+        for (const c of list) {
+          if (signal && signal.aborted) throw new Error('cancelada');
+          const url = attempt === 0 ? c.url : `${c.url}${c.url.includes('?') ? '&' : '?'}r=1`;
+          try { await loadImage(url, signal); return url; }
+          catch (e) { if (signal && signal.aborted) throw e; tried.push(`${url} → ${e.message}`); }
+        }
+      }
+      const err = new Error('ninguna fuente disponible');
+      err.tried = tried;
+      throw err;
+    }
+    function probeVideo(url, signal, timeoutMs = 8000) {
+      return new Promise((resolve, reject) => {
+        const v = document.createElement('video');
+        let done = false;
+        const finish = ok => { if (done) return; done = true; clearTimeout(t); v.removeAttribute('src'); v.load(); ok ? resolve(url) : reject(new Error('vídeo local no disponible')); };
+        const t = setTimeout(() => finish(false), timeoutMs);
+        if (signal) signal.addEventListener('abort', () => finish(false), { once: true });
+        v.preload = 'metadata';
+        v.muted = true;
+        v.onloadedmetadata = () => finish(true);
+        v.onerror = () => finish(false);
+        v.src = url;
+      });
+    }
+
+    /* Carrusel: estado propio (índice, destino pendiente) y sincronía con el
+       scroll nativo. Los botones usan siempre el último destino pedido, así
+       que los clics rápidos se acumulan en lugar de perderse. */
+    function createCarousel(parts, signal) {
+      const { track, prev, next, count, dots, meta } = parts;
+      let slides = [], index = 0, target = null, settleTimer = 0;
+      const offsetOf = s => track.scrollLeft + s.getBoundingClientRect().left - track.getBoundingClientRect().left;
+      const nearest = () => {
+        let best = 0, bd = Infinity;
+        slides.forEach((s, i) => { const dd = Math.abs(offsetOf(s) - track.scrollLeft); if (dd < bd) { bd = dd; best = i; } });
+        return best;
+      };
+      function render() {
+        const n = slides.length;
+        count.textContent = n ? `${index + 1}/${n}` : '';
+        count.hidden = n < 2;
+        dots.hidden = n < 2;
+        Array.from(dots.children).forEach((dEl, i) => dEl.classList.toggle('is-on', i === index));
+        prev.disabled = index <= 0;
+        next.disabled = index >= n - 1;
+        prev.hidden = next.hidden = n < 2;
+        meta.textContent = n ? whenLabel(slides[index].dataset.when) : '';
+        slides.forEach((s, i) => {
+          s.setAttribute('aria-label', `${i + 1} de ${n}`);
+          if (i === index) s.removeAttribute('inert'); else s.setAttribute('inert', '');
+          if (i !== index && s.dataset.playing && typeof s._stop === 'function') s._stop();
+        });
+      }
+      function rebuild() {
+        slides = Array.from(track.children).filter(s => s.classList.contains('ig-slide'));
+        dots.replaceChildren(...slides.map(() => el('span', { class: 'ig-dot' })));
+        index = Math.max(0, Math.min(index, slides.length - 1));
+      }
+      function jump(i) {
+        const s = slides[i];
+        if (!s) return;
+        track.classList.add('is-programmatic');
+        track.scrollLeft = offsetOf(s);
+        requestAnimationFrame(() => track.classList.remove('is-programmatic'));
+      }
+      function settle() {
+        clearTimeout(settleTimer);
+        track.classList.remove('is-programmatic');
+        target = null;
+        const i = nearest();
+        if (i !== index) { index = i; render(); }
+        const s = slides[index];
+        if (s && Math.abs(offsetOf(s) - track.scrollLeft) > 1) track.scrollLeft = offsetOf(s);
+      }
+      const armSettle = ms => { clearTimeout(settleTimer); settleTimer = setTimeout(settle, ms); };
+      function goTo(i) {
+        const n = slides.length;
+        if (!n) return;
+        const t = Math.max(0, Math.min(n - 1, i));
+        target = t;
+        index = t;
+        render();
+        const s = slides[t];
+        if (REDUCED_MOTION) { jump(t); target = null; return; }
+        track.classList.add('is-programmatic');
+        track.scrollTo({ left: offsetOf(s), behavior: 'smooth' });
+        armSettle(900);
+      }
+      const stepBy = dir => goTo((target !== null ? target : index) + dir);
+      track.addEventListener('scroll', () => {
+        if (target === null) {
+          const i = nearest();
+          if (i !== index) { index = i; render(); }
+          armSettle(160);
+        } else armSettle(300);
+      }, { passive: true, signal });
+      track.addEventListener('scrollend', settle, { signal });
+      prev.addEventListener('click', e => { e.preventDefault(); stepBy(-1); }, { signal });
+      next.addEventListener('click', e => { e.preventDefault(); stepBy(1); }, { signal });
+      track.addEventListener('keydown', e => {
+        const map = { ArrowRight: 1, ArrowLeft: -1 };
+        if (map[e.key]) { e.preventDefault(); e.stopPropagation(); stepBy(map[e.key]); }
+        else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopPropagation(); goTo(e.key === 'Home' ? 0 : slides.length - 1); }
+      }, { signal });
+      const ro = new ResizeObserver(() => { if (target === null) jump(index); });
+      ro.observe(track);
+      signal.addEventListener('abort', () => { ro.disconnect(); clearTimeout(settleTimer); }, { once: true });
+      rebuild();
+      render();
+      return {
+        get size() { return slides.length; },
+        get index() { return index; },
+        remove(slide) {
+          const i = slides.indexOf(slide);
+          if (i < 0) return slides.length;
+          const wasLast = i === slides.length - 1;
+          slide.remove();
+          if (i < index || (i === index && wasLast)) index = Math.max(0, index - 1);
+          if (target !== null) target = Math.min(target, slides.length - 2);
+          rebuild();
+          render();
+          jump(index);
+          return slides.length;
+        }
+      };
+    }
+
+    const GALLERY_STATE = { posts: [], failed: [] };
     function renderGallery() {
       const host = document.getElementById('gallery');
       if (!host) return;
+      if (renderGallery.abort) renderGallery.abort.abort();
+      const ctrl = new AbortController();
+      renderGallery.abort = ctrl;
+      const signal = ctrl.signal;
       host.innerHTML = '';
+      GALLERY_STATE.posts = [];
+      GALLERY_STATE.failed = [];
+      const emptyNote = document.getElementById('galleryEmpty');
+      if (emptyNote) emptyNote.hidden = true;
+      const checkEmpty = () => {
+        const visible = GALLERY_STATE.posts.filter(p => !p.article.hidden).length;
+        if (emptyNote) emptyNote.hidden = visible > 0;
+      };
       GALLERY.forEach(post => {
         const c = DATA.cities.find(x => x.k === post.k);
         if (!c || !post.media.length) return;
-        const n = post.media.length;
         const track = el('div', { class: 'ig-track', tabindex: 0, role: 'region', 'aria-roledescription': 'carrusel', 'aria-label': `Fotos de ${c.cc}` });
-        post.media.forEach((m, i) => {
-          const alt = `Activación de Kiabi en ${c.cc} (${c.city}), ${dayLong(m.when)} a las ${m.when.slice(11, 16)}`;
-          const img = el('img', { src: m.src || driveImg(m.id), alt, loading: i === 0 ? 'eager' : 'lazy', decoding: 'async', draggable: 'false' });
-          img.addEventListener('error', () => { slide.remove(); }, { once: true });
-          const slide = el('div', { class: 'ig-slide', role: 'group', 'aria-roledescription': 'diapositiva', 'aria-label': `${i + 1} de ${n}` }, img);
-          if (m.video) {
-            const play = el('button', { type: 'button', class: 'ig-play', 'aria-label': `Reproducir vídeo de ${c.cc}` }, el('span', { html: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' }));
-            play.addEventListener('click', () => {
-              slide.dataset.playing = '1';
-              slide.innerHTML = '';
-              slide.appendChild(el('iframe', { src: driveVideo(m.id), title: `Vídeo de la activación en ${c.cc}`, allow: 'autoplay; fullscreen', allowfullscreen: '', loading: 'lazy' }));
-            });
-            slide.appendChild(play);
-            slide.dataset.video = m.id;
-          }
+        const slideOf = new Map();
+        post.media.forEach(m => {
+          const slide = el('div', { class: 'ig-slide is-loading', role: 'group', 'aria-roledescription': 'diapositiva', 'data-when': m.when });
           track.appendChild(slide);
+          slideOf.set(m, slide);
         });
         const prev = el('button', { type: 'button', class: 'ig-nav ig-nav--prev', 'aria-label': 'Foto anterior', html: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' });
         const next = el('button', { type: 'button', class: 'ig-nav ig-nav--next', 'aria-label': 'Foto siguiente', html: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' });
-        const count = el('span', { class: 'ig-count', 'aria-hidden': 'true', text: `1/${n}` });
-        const dots = el('div', { class: 'ig-dots', 'aria-hidden': 'true' }, post.media.map((_, i) => el('span', { class: `ig-dot${i === 0 ? ' is-on' : ''}` })));
-        const meta = el('p', { class: 'mono-meta ig-when', 'aria-live': 'polite', text: whenLabel(post.media[0].when) });
+        const count = el('span', { class: 'ig-count', 'aria-hidden': 'true' });
+        const dots = el('div', { class: 'ig-dots', 'aria-hidden': 'true' });
+        const meta = el('p', { class: 'mono-meta ig-when', 'aria-live': 'polite' });
+        const avatarImg = el('img', { src: 'images.png', alt: '' });
+        const avatar = el('span', {}, avatarImg);
+        avatarImg.addEventListener('error', () => { avatar.textContent = c.ini; avatar.classList.add('is-initials'); }, { once: true });
+        const d2 = parseDay(c.dates[1]);
         const article = el('article', { class: 'ig-post', 'aria-label': `${c.cc}, ${c.city}` }, [
           el('header', { class: 'ig-head' }, [
-            el('span', { class: 'ig-avatar', 'aria-hidden': 'true' }, el('span', {}, el('img', { src: 'images.png', alt: '' }))),
-            el('span', { class: 'ig-id' }, [el('b', { class: 'ig-name', text: c.cc }), el('span', { class: 'ig-loc', text: `${c.city} · ${dayLong(c.dates[0]).split(' ').slice(1).join(' ').replace(/ de \S+$/, '')} y ${parseDay(c.dates[1]).getDate()} de ${MONTHS[parseDay(c.dates[1]).getMonth()]}` })])
+            el('span', { class: 'ig-avatar', 'aria-hidden': 'true' }, avatar),
+            el('span', { class: 'ig-id' }, [el('b', { class: 'ig-name', text: c.cc }), el('span', { class: 'ig-loc', text: `${c.city} · ${parseDay(c.dates[0]).getDate()} y ${d2.getDate()} de ${MONTHS[d2.getMonth()]}` })])
           ]),
           el('div', { class: 'ig-media' }, [track, prev, next, count]),
           dots,
           el('div', { class: 'ig-cap' }, [el('p', {}, [el('b', { text: 'Kiabi' }), ` Colección Invierno en ${c.cc}: ${fmt(c.t)} participantes en dos jornadas.`]), meta])
         ]);
         host.appendChild(article);
+        const carousel = createCarousel({ track, prev, next, count, dots, meta }, signal);
+        const state = { k: post.k, article, carousel, loaded: 0 };
+        GALLERY_STATE.posts.push(state);
 
-        let idx = 0, ticking = false;
-        const dotEls = Array.from(dots.children), slides = Array.from(track.children);
-        const go = i => { const t = Math.max(0, Math.min(n - 1, i)); track.scrollTo({ left: t * track.clientWidth, behavior: REDUCED_MOTION ? 'auto' : 'smooth' }); };
-        const sync = () => {
-          ticking = false;
-          const i = Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
-          if (i === idx && count.textContent === `${i + 1}/${n}`) return;
-          idx = i;
-          dotEls.forEach((dEl, j) => dEl.classList.toggle('is-on', j === i));
-          count.textContent = `${i + 1}/${n}`;
-          meta.textContent = whenLabel(post.media[i].when);
-          prev.disabled = i === 0;
-          next.disabled = i === n - 1;
-          slides.forEach((s, j) => {
-            if (j !== i && s.dataset.playing) { delete s.dataset.playing; renderGallery.resetVideo(s, post, c); }
-          });
+        const drop = (slide, m, err) => {
+          GALLERY_STATE.failed.push({ post: c.cc, file: m.file, tried: err && err.tried ? err.tried : [] });
+          console.warn(`[galería] ${c.cc}: «${m.file}» no se ha podido cargar desde ninguna fuente; se retira del carrusel.`, err && err.tried ? err.tried : '');
+          if (carousel.remove(slide) === 0) { article.hidden = true; checkEmpty(); }
         };
-        track.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
-        prev.addEventListener('click', () => go(idx - 1));
-        next.addEventListener('click', () => go(idx + 1));
-        track.addEventListener('keydown', e => {
-          if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(idx + 1); }
-          else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(idx - 1); }
-        });
-        prev.disabled = true;
-        next.disabled = n < 2;
+        const showPhoto = (slide, m, url) => {
+          const img = el('img', { src: url, alt: `Activación de Kiabi en ${c.cc} (${c.city}), ${dayLong(m.when)} a las ${m.when.slice(11, 16)}`, decoding: 'async', draggable: 'false', referrerpolicy: 'no-referrer' });
+          slide.replaceChildren(img);
+          slide.classList.remove('is-loading');
+          state.loaded++;
+        };
+        const setupVideo = async (slide, m) => {
+          const local = PHOTO_SOURCES.includes('local') ? localUrl(post.folder, m.file) : null;
+          const [localOk, poster] = await Promise.all([
+            local ? probeVideo(local, signal).then(() => true, () => false) : Promise.resolve(false),
+            loadFirst(driveUrls(m.id).map(url => ({ url, remote: true })), signal).catch(() => null)
+          ]);
+          if (signal.aborted) return;
+          const driveOk = PHOTO_SOURCES.includes('drive') && Boolean(poster);
+          if (!localOk && !driveOk) { drop(slide, m, { tried: ['vídeo local y Drive sin acceso'] }); return; }
+          const showPoster = () => {
+            delete slide.dataset.playing;
+            const play = el('button', { type: 'button', class: 'ig-play', 'aria-label': `Reproducir vídeo de ${c.cc}` }, el('span', { html: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' }));
+            play.addEventListener('click', () => {
+              slide.dataset.playing = '1';
+              if (localOk) {
+                const v = el('video', { src: local, controls: '', autoplay: '', playsinline: '', preload: 'auto' });
+                v.addEventListener('error', () => { if (driveOk) slide.replaceChildren(el('iframe', { src: driveVideo(m.id), title: `Vídeo de la activación en ${c.cc}`, allow: 'autoplay; fullscreen', allowfullscreen: '' })); }, { once: true });
+                slide.replaceChildren(v);
+              } else {
+                slide.replaceChildren(el('iframe', { src: driveVideo(m.id), title: `Vídeo de la activación en ${c.cc}`, allow: 'autoplay; fullscreen', allowfullscreen: '' }));
+              }
+            });
+            /* Portada: miniatura de Drive o, si no hay acceso, el primer fotograma del vídeo local. */
+            const cover = poster
+              ? el('img', { src: poster, alt: `Vídeo de la activación en ${c.cc}`, decoding: 'async', draggable: 'false', referrerpolicy: 'no-referrer' })
+              : (localOk ? el('video', { src: `${local}#t=0.1`, preload: 'metadata', muted: '', playsinline: '', 'aria-hidden': 'true', tabindex: '-1' }) : null);
+            slide.replaceChildren(...[cover, play].filter(Boolean));
+          };
+          slide._stop = showPoster;
+          slide.dataset.video = m.id;
+          slide.classList.remove('is-loading');
+          state.loaded++;
+          showPoster();
+        };
+        /* Carga de tres en tres dentro de cada publicación (primero la portada),
+           cuando la galería se acerca a la pantalla. */
+        const loadOne = async m => {
+          const slide = slideOf.get(m);
+          if (signal.aborted || !slide.isConnected) return;
+          if (m.video) { await setupVideo(slide, m); return; }
+          try { const url = await loadFirst(photoCandidates(post, m), signal); if (!signal.aborted) showPhoto(slide, m, url); }
+          catch (e) { if (!signal.aborted) drop(slide, m, e); }
+        };
+        const start = async () => {
+          const queue = post.media.slice();
+          const worker = async () => { while (queue.length && !signal.aborted) await loadOne(queue.shift()); };
+          await Promise.all([worker(), worker(), worker()]);
+        };
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(entries => {
+            if (entries.some(en => en.isIntersecting)) { io.disconnect(); start(); }
+          }, { rootMargin: '900px 0px' });
+          io.observe(article);
+          signal.addEventListener('abort', () => io.disconnect(), { once: true });
+        } else start();
       });
     }
-    renderGallery.resetVideo = (slide, post, c) => {
-      const m = post.media.find(x => x.id === slide.dataset.video);
-      if (!m) return;
-      slide.innerHTML = '';
-      const img = el('img', { src: driveImg(m.id), alt: `Vídeo de la activación en ${c.cc}`, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', draggable: 'false' });
-      img.addEventListener('error', () => { img.replaceWith(el('div', { class: 'ig-fallback', text: 'Vídeo no disponible' })); }, { once: true });
-      const play = el('button', { type: 'button', class: 'ig-play', 'aria-label': `Reproducir vídeo de ${c.cc}` }, el('span', { html: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' }));
-      play.addEventListener('click', () => {
-        slide.dataset.playing = '1';
-        slide.innerHTML = '';
-        slide.appendChild(el('iframe', { src: driveVideo(m.id), title: `Vídeo de la activación en ${c.cc}`, allow: 'autoplay; fullscreen', allowfullscreen: '', loading: 'lazy' }));
-      });
-      slide.append(img, play);
-    };
 
     /* ── Orquestación ─────────────────────────────────────────────── */
     function guard(name, fn, hostId) {
@@ -4862,20 +5357,22 @@
       const matrixApi = guard('matriz', renderMatrix, 'chart01');
       const shareApi = guard('ciudades', renderCityShare, 'chart02');
       const dayApi = guard('días', renderDayPairs, 'chart03');
-      const routeApi = guard('ruta', renderRoute, 'chart04');
-      const giftApi = guard('regalos', renderGiftBars, 'chart05');
-      guard('mapa de calor', renderHeatmap, 'chart05b');
-      const cupApi = guard('cupones', renderCoupons, 'chart06');
+      const shiftApi = guard('franjas', renderShiftPairs, 'chart04');
+      guard('turnos', renderShiftGrid, 'chart04b');
+      const routeApi = guard('ruta', renderRoute, 'chart05');
+      const giftApi = guard('regalos', renderGiftBars, 'chart06');
+      guard('mapa de calor', renderHeatmap, 'chart06b');
+      const cupApi = guard('cupones', renderCoupons, 'chart07');
       guard('textos', writeNarrative);
       guard('lecturas', renderReads, 'reads');
-      guard('galería', renderGallery, 'gallery');
       activeRevealCallbacks = {
         s01: () => matrixApi && matrixApi.reveal(),
         s02: () => shareApi && shareApi.reveal(),
         s03: () => dayApi && dayApi.reveal(),
-        s04: () => routeApi && routeApi.reveal(),
-        s05: () => giftApi && giftApi.reveal(),
-        s06: () => cupApi && cupApi.reveal()
+        s04: () => shiftApi && shiftApi.reveal(),
+        s05: () => routeApi && routeApi.reveal(),
+        s06: () => giftApi && giftApi.reveal(),
+        s07: () => cupApi && cupApi.reveal()
       };
       if (REDUCED_MOTION || revealAll) revealEverything();
       else revealedSections.forEach(id => { if (activeRevealCallbacks[id]) activeRevealCallbacks[id](); });
@@ -4901,9 +5398,10 @@
           return;
         }
         if (e.metaKey || e.ctrlKey || e.altKey) return;
-        const tag = document.activeElement && document.activeElement.tagName;
+        const ae = document.activeElement;
+        const tag = ae && ae.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.ig-track')) return;
+        if (ae && ae.closest && ae.closest('.ig-post')) return;
         const key = e.key.toLowerCase();
         if (key === 'j') { e.preventDefault(); pager.jumpTo(Math.min(DATA.sections.length - 1, pager.getActive() + 1)); }
         else if (key === 'k') { e.preventDefault(); pager.jumpTo(Math.max(0, pager.getActive() - 1)); }
@@ -5001,6 +5499,12 @@
       }
     }
 
+
+    window.KiabiDashboard = Object.freeze({
+      data: () => DATA,
+      gallery: () => ({ posts: GALLERY_STATE.posts.map(p => ({ k: p.k, slides: p.carousel.size, index: p.carousel.index, loaded: p.loaded, hidden: p.article.hidden })), failed: GALLERY_STATE.failed.slice() })
+    });
+
     /* Boot */
     tooltipController = initTooltip();
     const pager = initPager();
@@ -5008,6 +5512,7 @@
     initReveal();
     initScrollLoop();
     initShortcuts(pager);
+    renderGallery();
     document.getElementById('pdfBtn').addEventListener('click', exportPDF);
   })();
   </script>
