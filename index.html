@@ -3323,7 +3323,7 @@
             <p class="lede" id="heroLede">
               Activación de la colección Invierno de Kiabi en Parque Corredor (Madrid), Rio Shopping (Valladolid),
               C.C. Arena (Valencia) y Finestrelles Shopping Centre (Barcelona). Cada participante se llevó un regalo:
-              un producto o un cupón de descuento ganado en el ciclón de aire.
+              un producto o un cupón de descuento ganado en el túnel de viento.
             </p>
             <div class="hero-actions">
               <div class="hero-actions-row">
@@ -3543,7 +3543,7 @@
             <p class="kicker">07 — Cupones</p>
             <h2 class="headline-h2" id="h07" tabindex="-1">
               <span class="line"><span class="line-inner">Los cupones del</span></span>
-              <span class="line"><span class="line-inner">ciclón de aire, plaza</span></span>
+              <span class="line"><span class="line-inner">túnel de viento, plaza</span></span>
               <span class="line"><span class="line-inner">a <em>plaza</em>.</span></span>
             </h2>
             <hr class="rule-strong">
@@ -3552,7 +3552,7 @@
               <div><p id="p07b"></p></div>
             </div>
             <div class="evidence-summary-strip">
-              <div><span class="strip-num num" id="strip07a">—</span><span class="mono-meta">cupones ganados en el ciclón de aire</span></div>
+              <div><span class="strip-num num" id="strip07a">—</span><span class="mono-meta">cupones ganados en el túnel de viento</span></div>
               <div><span class="strip-num num" id="strip07b">—</span><span class="mono-meta">de compra mínima asociada a los cupones</span></div>
               <div><span class="strip-num num" id="strip07c">—</span><span class="mono-meta">en descuentos asociados a los cupones</span></div>
             </div>
@@ -3646,7 +3646,7 @@
         </div>
         <div class="colophon-col">
           <span class="micro-upper">Cupones</span>
-          <p>Los cupones se ganaban en el ciclón de aire. La compra mínima asociada y los descuentos son importes máximos si se canjearan todos; el canje en tienda no se ha medido.</p>
+          <p>Los cupones se ganaban en el túnel de viento. La compra mínima asociada y los descuentos son importes máximos si se canjearan todos; el canje en tienda no se ha medido.</p>
         </div>
         <div class="colophon-col">
           <span class="logotype logotype--footer">
@@ -4886,7 +4886,7 @@
       return api;
     }
 
-    /* 07 · Cupones del ciclón de aire por ciudad. */
+    /* 07 · Cupones del túnel de viento por ciudad. */
     function renderCoupons() {
       const C = DATA.cities;
       const tiers = DATA.coupons;
@@ -4920,7 +4920,7 @@
       });
       renderFigureCaption('cap07', {
         fig: 'FIG. 10',
-        caption: `Base: ${fmt(DATA.cupN)} cupones ganados en el ciclón de aire. A la derecha, cupones sobre el total de participantes de cada centro.`,
+        caption: `Base: ${fmt(DATA.cupN)} cupones ganados en el túnel de viento. A la derecha, cupones sobre el total de participantes de cada centro.`,
         cols: [{ label: 'Ciudad', num: false }].concat(tiers.map(t => ({ label: t.short, num: true }))).concat([{ label: 'Cupones', num: true }, { label: '% del centro', num: true }, { label: 'Compra mínima media', num: true }]),
         rows: C.map(c => [c.city].concat(tiers.map(t => fmt(t.byCity[c.k]))).concat([fmt(c.nCup), fp(c.cupShare), `${fmt(c.ticket, 1)} €`]))
       });
@@ -4941,7 +4941,7 @@
         { v: d.total, dec: 0, cap: 'participantes, uno por regalo entregado' },
         { v: d.tShare, dec: 1, suf: '\u00a0%', cap: `de los participantes llegaron por la tarde (${fmt(d.tarde)})` },
         { v: d.dayDelta, dec: 1, cap: `más participantes el sábado (${fmt(d.s)}) que el viernes (${fmt(d.v)})`, pre: d.dayDelta >= 0 ? '+' : '−', suf: '\u00a0%' },
-        { v: d.cupN, dec: 0, cap: `cupones ganados en el ciclón de aire (${fp(pct(d.cupN, d.total))} de los regalos)` }
+        { v: d.cupN, dec: 0, cap: `cupones ganados en el túnel de viento (${fp(pct(d.cupN, d.total))} de los regalos)` }
       ];
       kpis.forEach((k, i) => {
         const node = document.getElementById('kpiVal' + i);
@@ -5053,7 +5053,7 @@
       const recs = [
         { h: 'Refuerza las tardes y los sábados', p: `La tarde reúne ${fracPhrase(d.tShare)} participantes y el sábado suma un ${fp(d.dayDelta)} más: concentra ahí equipo y stock.` },
         { h: 'Asegura stock de lo que más sale', p: `${cap1(g[0].art)} y ${g[1].art} cubren más de la mitad de los regalos; planifica su reposición por turno.` },
-        { h: 'Unifica la mecánica del ciclón de aire', p: 'La misma configuración y el mismo reparto de cupones en todas las paradas permiten comparar centros en igualdad de condiciones.' },
+        { h: 'Unifica la mecánica del túnel de viento', p: 'La misma configuración y el mismo reparto de cupones en todas las paradas permiten comparar centros en igualdad de condiciones.' },
         { h: 'Mide el canje de los cupones', p: 'Códigos únicos por centro para pasar de participación a ventas y calcular el retorno real de la activación.' },
         { h: 'Registra la hora de cada entrega', p: 'Las franjas de mañana y tarde ya muestran el patrón; con la hora se podrían ajustar los turnos a los picos de afluencia.' }
       ];
